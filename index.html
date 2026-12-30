@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Crying wallet</title>
+<meta name="claude:search" content="A monthly spending tracker, or budget app, for Malaysian bank statements. Upload a PDF statement and it splits cash in and cash out, sorts each transaction by receiver name, and lets you fix the category. A calendar shows cash in and out day by day, trends compare months, places and subscriptions, and a planner has category budgets, savings goals and a 24-hour wait list. It tracks how much scholarship allowance is left. A pink cartoon wallet cries as money is spent: tears rise on the home screen towards the spending limit, calendar days are teardrops, categories are cards tucked in the wallet and the scholarship is a sheet of weekly tickets.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#141d4d">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gabarito:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="style.css"></head>
+<body data-view="home">
+<main class="app"><section class="pane" id="home" aria-label="Home"></section><section class="pane" id="detail" aria-label="Details"></section></main>
+<nav id="nav" aria-label="Main"></nav>
+
+<dialog id="d-up" aria-labelledby="h-up"><div class="in"><div class="bar"><h2 id="h-up">Upload bank statement</h2><button class="round" data-act="close" aria-label="Close">✕</button></div>
+<button class="drop" id="drop" data-act="pick"><b>Choose PDF statements</b></button><input type="file" id="file" accept="application/pdf,.pdf" multiple hidden>
+<div id="files" aria-live="polite"></div>
+<div class="acts" style="margin-top:16px"><button class="dark" id="save-up" data-act="saveup" disabled>Add</button></div></div></dialog>
+
+<dialog id="d-tx" aria-label="Transaction"><div class="in" id="tx-in"></div></dialog>
+
+<dialog id="d-add" aria-labelledby="h-add"><form class="in" id="f-add"><div class="bar"><h2 id="h-add">Add by hand</h2><button type="button" class="round" data-act="close" aria-label="Close">✕</button></div>
+<div class="two"><label class="f"><span>Cash in or out</span><select id="add-dir"><option value="-1">Cash out</option><option value="1">Cash in</option></select></label><label class="f"><span>Amount (RM)</span><input id="add-amount" inputmode="decimal" autocomplete="off" required placeholder="12.50"></label></div>
+<label class="f"><span>What was it?</span><input id="add-name" maxlength="48" autocomplete="off" required placeholder="Lunch at the canteen"></label>
+<div class="two"><label class="f"><span>Date</span><input id="add-date" type="date" required></label><label class="f"><span>Category</span><select id="add-cat"></select></label></div>
+<p class="err" id="add-err" role="alert"></p><div class="acts"><button class="dark">Add</button></div></form></dialog>
+
+<dialog id="d-pot" aria-labelledby="h-pot"><form class="in" id="f-pot"><div class="bar"><h2 id="h-pot">Scholarship balance</h2><button type="button" class="round" data-act="close" aria-label="Close">✕</button></div>
+<label class="f"><span>How much is Mom holding? (RM)</span><input id="pot-amount" inputmode="decimal" autocomplete="off" placeholder="4500"></label>
+<label class="f"><span>Balance as of end of</span><input id="pot-date" type="date"></label>
+<label class="f"><span>Weekly money from Mom (RM)</span><input id="pot-weekly" inputmode="decimal" autocomplete="off"></label>
+<p class="err" id="pot-err" role="alert"></p><div class="acts"><button class="dark">Save</button><button type="button" class="txt del" data-act="clearpot" id="pot-clear">Clear start balance</button></div></form></dialog>
+
+<dialog id="d-goal" aria-labelledby="h-goal"><form class="in" id="f-goal"><div class="bar"><h2 id="h-goal">New goal</h2><button type="button" class="round" data-act="close" aria-label="Close">✕</button></div>
+<label class="f"><span>Saving for</span><input id="goal-name" maxlength="40" autocomplete="off" required></label>
+<div class="two"><label class="f"><span>Target (RM)</span><input id="goal-target" inputmode="decimal" autocomplete="off" required></label><label class="f"><span>Saved so far (RM)</span><input id="goal-saved" inputmode="decimal" autocomplete="off"></label></div>
+<p class="err" id="goal-err" role="alert"></p><div class="acts"><button class="dark">Save</button><button type="button" class="txt del" data-act="delgoal" id="goal-del">Delete</button></div></form></dialog>
+
+<dialog id="d-set" aria-labelledby="h-set"><form class="in" id="f-set"><div class="bar"><h2 id="h-set">Settings</h2><button type="button" class="round" data-act="close" aria-label="Close">✕</button></div>
+<label class="f"><span>Weekly spending limit (RM)</span><input id="set-weekly" inputmode="decimal" autocomplete="off"></label>
+<label class="f"><span>Mom’s name on bank statements</span><input id="set-mom" autocomplete="off"></label>
+<label class="f"><span>Scholarship payer on bank statements</span><input id="set-sponsor" placeholder="Separate names with commas" autocomplete="off"></label>
+<label class="f"><span>Your own other accounts</span><input id="set-own" autocomplete="off"></label>
+<p class="err" id="set-err" role="alert"></p><div class="acts"><button class="dark">Save</button></div></form></dialog>
+
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="wallet.js"></script><script src="icons.js"></script><script src="categories.js"></script><script src="parser.js"></script><script src="store.js"></script><script src="app.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body></html>

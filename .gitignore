@@ -1,0 +1,6 @@
+# never commit bank statements
+*.pdf
+*.csv
+*.xlsx
+.DS_Store
+node_modules/
