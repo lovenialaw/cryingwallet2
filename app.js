@@ -51,9 +51,10 @@ const find = id => all().find(t => t.id === id);
 const saveRow = (t, change) => Store.write('m-' + t.d.slice(0, 7), doc => { const rows = (doc?.rows || []).map(r => r.id === t.id ? change(r) : r).filter(Boolean); return rows.length ? {...doc, rows} : null; });
 const saveSet = part => Store.write('settings', doc => ({...DEFAULTS, ...(doc || {}), ...(typeof part === 'function' ? part({...DEFAULTS, ...(doc || {})}) : part)}));
 
-function totals(ym) {
+function totals(ym, upTo = '9') {
   const s = {in: 0, out: 0, spent: 0, refunds: 0, back: 0, mom: 0, own: 0, cats: {}, src: {}, unknown: 0};
   for (const t of months[ym] || []) {
+    if (t.d > upTo) continue;
     const a = Math.abs(t.a); t.a > 0 ? s.in += a : s.out += a;
     if (t.cat === 'unknown') s.unknown++;
     if (t.a < 0) { if (t.cat === 'tomom') s.mom += a; else if (t.cat === 'own') s.own += a; else { s.spent += a; s.cats[t.cat] = (s.cats[t.cat] || 0) + a; } }
@@ -132,7 +133,7 @@ function home() {
   const todo = unk ? ['unknown', `Sort ${unk} unknown payment${unk === 1 ? '' : 's'}`, 'sort'] : l[0] < step(today().slice(0, 7), -1) ? ['income', `Upload a statement newer than ${MONTHS[+l[0].slice(5) - 1]}`, 'upload'] : null;
   return `<div class="sheet homes">${status()}<div class="hello"><button class="poke" data-act="wob" aria-label="Poke the wallet">${Pet.stand(late || left < 0 ? 'sob' : feel(s.net / s.limit))}</button><h1 class="ft">What do you want to check?</h1></div>
   <div class="doors">${door('#ffcf33', 'm-' + now, 'Spending', rm(s.net), `spent in ${m}`, icon('shopping'))}${door('#cdbcff', 'scholarship', 'Scholarship', p ? rm(p.left) : 'Set up', p ? `${wk} week${wk === 1 ? '' : 's'} left` : 'Track what’s left', icon('scholar'))}${door('#ffb0c9', 'plan-owe', 'Money I owe', debt ? rm(oweAll()) : owes.length ? 'All paid' : 'Nothing', debt ? late ? `${esc(debt.n)} is overdue` : `to ${people(oweNow().length)}` : 'Tap to add', icon('people'))}${door('#b5d3ff', 'c-' + now, 'Diary', dName(last), 'See each day', icon('calendar'))}</div>
-  ${todo ? card('', line(todo[0], todo[1], '', '', `data-act="${todo[2]}"`)) : ''}</div>`;
+  ${card('', line('tomom', 'Send update to Mom', '', '', 'data-act="tell"') + (todo ? line(todo[0], todo[1], '', '', `data-act="${todo[2]}"`) : ''))}</div>`;
 }
 
 const txRow = (t, sub) => `<button class="tx" data-tx="${esc(t.id)}">${icon(t.cat)}<span class="t"><b>${esc(t.name)}</b><span class="mono sub">${sub || CAT[t.cat].name}</span></span><span class="a ${t.a > 0 ? 'pos' : 'neg'}">${t.a > 0 ? '+' : '−'}RM ${num(t.a)}</span></button>`;
@@ -299,6 +300,21 @@ function storyMark() {
   [...$('st-run').children].forEach((c, i) => c.inert = i !== storyAt); $('st-prev').disabled = !storyAt; $('st-next').textContent = storyAt === n - 1 ? 'Done' : 'Next';
 }
 const storyGo = i => { const r = $('st-run'), n = r.children.length; if (i >= n) return $('d-story').close(); r.scrollTo({left: Math.max(0, i) * r.clientWidth, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); };
+// ---------- message to Mom ----------
+// Written from the chosen day. It opens WhatsApp with the text filled in; nothing is sent until the person presses Send there.
+function tellText(d) {
+  const ym = d.slice(0, 7), rows = (months[ym] || []).filter(t => t.d === d), s = totals(ym, d), now = d === today(), day = `${+d.slice(8)} ${MONTHS[+d.slice(5, 7) - 1]}`, spent = daySum(rows).spent;
+  const out = ['*My spending update*', '', rows.length ? `Spent ${now ? `today (${day})` : `on ${day}`}: ${rm(spent)}` : `${now ? `Today (${day})` : day}: no payments recorded`, `Spent in ${mName(ym)}${+d.slice(8) < days(ym) ? ' so far' : ''}: ${rm(s.net)}${s.refunds || s.back ? ' (after refunds)' : ''}`];
+  if (s.top.length) out.push('', 'Most of it went to:', ...s.top.slice(0, 3).map(([k, v]) => `• ${new DOMParser().parseFromString(CAT[k].name, 'text/html').body.textContent}: ${rm(v)}`));
+  return out.join('\n');
+}
+function tellLink() { $('tell-go').href = 'https://wa.me/?text=' + encodeURIComponent($('tell-text').value); }
+function tellFill() { const d = $('tell-date').value; if (d) $('tell-text').value = tellText(d); tellLink(); }
+function openTell() {
+  const last = months[list()[0]].map(t => t.d).sort().pop(), old = last < today();
+  $('tell-date').value = last > today() ? today() : last; $('tell-note').textContent = old ? `Your latest payment here is from ${dName(last)}. Add today’s payments first to send today’s total.` : ''; tellFill(); $('d-tell').showModal(); $('d-tell').scrollTop = 0;
+}
+$('tell-date').addEventListener('change', tellFill); $('tell-text').addEventListener('input', tellLink);
 // ---------- calendar ----------
 const daySum = rows => { const s = {in: 0, out: 0, spent: 0}; for (const t of rows) { const a = Math.abs(t.a); if (t.a > 0) s.in += a; else { s.out += a; if (!['tomom', 'own'].includes(t.cat)) s.spent += a; } } return s; };
 const short = sen => sen < 100 ? '<1' : Math.round(sen / 100).toLocaleString('en-MY');
@@ -507,6 +523,9 @@ const act = {
   clearpot: () => ready() && attempt(async () => { await saveSet({pot: null}); $('d-pot').close(); }),
   add: () => $('d-new').showModal(),
   report: () => openReport(),
+  tell: () => openTell(),
+  telladd: () => { $('d-tell').close(); $('add-date').value = today(); addCats(); $('add-err').textContent = ''; $('d-add').showModal(); },
+  tellcopy: async () => { const t = $('tell-text'); try { await navigator.clipboard.writeText(t.value); } catch { t.select(); document.execCommand('copy'); } toast('Copied.'); },
   back: () => { location.hash = from || (onHome(view()) ? 'home' : 'more'); },
   byhand: () => { if (view()[0] === 'c' && calDay) $('add-date').value = calDay; else if (!$('add-date').value) { const m = openMonth(); $('add-date').value = m && m !== today().slice(0, 7) ? `${m}-${p2(days(m))}` : today(); } addCats(); $('add-err').textContent = ''; $('d-add').showModal(); },
   story: () => openStory(),
