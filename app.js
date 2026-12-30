@@ -17,7 +17,7 @@ const DEFAULTS = {weekly: 25000, mom: '', sponsor: '', own: '', rules: [], pot: 
 const SAVED_FAIL = 'That didn’t save. Check your connection and try again.';
 
 let set = DEFAULTS, months = {}, mode = 'loading', filter = null, batch = [], editing = null, calDay = null, tab = 'sum', weeks = new Set(), allCats = false, stale = new Set();
-let goals = [], wish = [], trCat = '', trMonth = '', plSign = -1, plOpen = '', plFind = '', cut = new Set(), fact = 0, seen = false;
+let goals = [], wish = [], trCat = '', trMonth = '', plSign = -1, plOpen = '', plFind = '', cut = new Set(), fact = 0, seen = false, homeYm = '', goFilter = null;
 
 // ---------- data ----------
 function load(docs, m) {
@@ -44,6 +44,7 @@ function load(docs, m) {
   if ($('d-tx').open && editing) { if (!CAT[editing.cat]) editing.cat = find(editing.id)?.cat || 'unknown'; $('tx-chips').innerHTML = chips(); }
 }
 const list = () => Object.keys(months).sort().reverse();
+const shown = () => months[homeYm] ? homeYm : list()[0]; // the month Home is showing
 const all = () => list().slice().reverse().flatMap(k => months[k].slice().reverse());
 const find = id => all().find(t => t.id === id);
 const saveRow = (t, change) => Store.write('m-' + t.d.slice(0, 7), doc => { const rows = (doc?.rows || []).map(r => r.id === t.id ? change(r) : r).filter(Boolean); return rows.length ? {...doc, rows} : null; });
@@ -107,21 +108,21 @@ const gear = `<button class="round" data-act="settings" aria-label="Settings">${
 const sea = (top, inside) => `<div class="sea back" style="top:${top - 20}px"></div>${inside}<div class="sea" style="top:${top}px"></div>`;
 
 function home() {
-  const l = list(), now = l[0], p = pot();
+  const l = list(), now = shown(), p = pot();
   if (mode === 'loading') return `<div class="scene">${sea(430, `<div class="pw" style="top:236px">${Pet.float('side', 0)}</div>`)}<p class="say">Opening up…</p></div>`;
   if (!now) return `<div class="scene empty0"><div class="bar"><h1 class="ft">Crying wallet</h1><span class="sp"></span>${gear}</div><p class="say">Feed me a statement.<br>I’ll tell you where it all went.</p>${status()}
   ${sea(430, `<button class="pw" data-act="wob" aria-label="Poke the wallet" style="top:236px">${Pet.float('sob', 0)}</button>`)}
   <div class="deep"><div class="col"><button class="big1" data-act="upload">Upload statement</button><button class="tick" data-go="scholarship">Scholarship${p ? ' ' + rm(p.left) : ''}</button></div></div></div>`;
-  const s = totals(now), part = s.net / s.limit, over = part > 1, y = Math.round(480 - 180 * Math.min(1.12, part)), f = facts();
-  const mark = (v, t) => { const at = 480 - 180 * v; return `<span class="mark" style="top:${at}px;color:${at > y + 4 ? '#fff' : INK}">${t}</span>`; };
-  let h = `<div class="scene ${seen ? '' : 'rise'}"><div class="bar"><h1 class="ft">${MONTHS[+now.slice(5) - 1]}</h1><span class="sp"></span><button class="pill" data-act="upload">Upload</button>${gear}</div>${status()}
-  <div class="tide">${sea(y, `<button class="pw ${over ? 'under' : ''}" data-act="poke" aria-label="Ask the wallet" style="top:${y - (over ? 66 : 186)}px">${Pet.float(over || part > .85 ? 'sob' : feel(part), s.in > s.out ? 2 : s.in ? 1 : 0, over)}</button>`)}
-  <p class="say" id="say" aria-live="polite">${esc(f[fact % f.length])}</p><button class="tag" data-go="m-${now}"><small>Cash in</small>+${rm(s.in)}</button>
-  ${mark(1, rm(s.limit) + ' limit')}${mark(.5, 'Half')}${mark(0, '0')}
-  <div class="deep"><div class="col"><button class="bal" data-go="m-${now}"><small>Balance</small>${s.end != null ? rm(s.end) : '–'}</button><button class="tick" data-go="scholarship"><small>Scholarship left</small>${p ? rm(p.left) : 'Set it'}</button></div>
-  <button class="rcpt" data-go="m-${now}"><small>Cash out</small><b>−${rm(s.out)}</b><i></i>${s.top.slice(0, 3).map(([k, v]) => `<span><em>${CAT[k].name}</em><em>${short(v)}</em></span>`).join('')}</button></div>
-  <h2 class="ft bh">Months</h2><div class="mws">`;
-  return h + l.map(ym => { const x = totals(ym); return `<button class="mw" data-go="m-${ym}"><span class="mwt"><b class="ft">${MONTHS[+ym.slice(5) - 1]}</b><small>${ym.slice(0, 4)}</small></span>${Pet.face(feel(x.net / x.limit))}<span class="slip"><span class="pos">+${rm(x.in)}</span><span class="neg">−${rm(x.out)}</span></span></button>`; }).join('') + '</div></div></div>';
+  // the water moves between these two heights, so the whole scene stays about 270px tall
+  const TOP = 192, ZERO = 262, s = totals(now), part = s.net / s.limit, over = part > 1, y = Math.round(ZERO - (ZERO - TOP) * Math.min(1.12, part)), f = facts();
+  const mark = (at, t) => `<span class="mark" style="top:${at}px;color:${at > y + 4 ? '#fff' : INK}">${t}</span>`, unk = months[now].filter(t => t.cat === 'unknown').length, top = s.top.slice(0, 4), wk = p && set.weekly > 0 ? Math.max(0, Math.floor(p.left / set.weekly)) : 0;
+  return `<div class="scene ${seen ? '' : 'rise'}"><div class="bar"><h1 class="ft pickm">${MONTHS[+now.slice(5) - 1]}${l.length > 1 ? `<svg width="17" height="11" viewBox="0 0 17 11" aria-hidden="true"><path d="M2 2l6.500 6.500L15 2" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg><select id="home-month" aria-label="Choose a month">${l.map(m => `<option value="${m}" ${m === now ? 'selected' : ''}>${mName(m)}</option>`).join('')}</select>` : ''}</h1><span class="sp"></span><button class="pill" data-act="upload">Upload</button>${gear}</div>${status()}
+  <div class="tide">${sea(y, `<button class="pw ${over ? 'under' : ''}" data-act="poke" aria-label="Ask the wallet" style="top:${y - (over ? 42 : 121)}px">${Pet.float(over || part > .85 ? 'sob' : feel(part), s.in > s.out ? 2 : s.in ? 1 : 0, over)}</button>`)}
+  <p class="say" id="say" aria-live="polite">${esc(f[fact % f.length])}</p>${mark(TOP, rm(s.limit) + ' limit')}${mark(ZERO, '0')}
+  <div class="deep"><div class="trio"><button class="gin" data-hflt="in"><small>Cash in</small><b>${rm(s.in)}</b></button><button class="gout" data-hflt="out"><small>Cash out</small><b>${rm(s.out)}</b></button><button data-go="m-${now}"><small>Balance</small><b>${s.end != null ? rm(s.end) : '–'}</b></button></div>
+  <div class="duo"><button class="tick" data-go="scholarship"><small>Scholarship left</small>${p ? rm(p.left) : 'Set it'}${p && wk ? `<small>${wk} week${wk === 1 ? '' : 's'}</small>` : ''}</button>${unk ? `<button class="tick sortit" data-act="sort"><small>To sort</small>${unk} unknown</button>` : ''}</div>
+  ${top.length ? `<section class="went"><div class="lab"><h2>Where it went</h2><button data-go="m-${now}">See all</button></div>${top.map(([k, v]) => `<button class="wrow" data-hflt="${k}">${icon(k)}<span>${CAT[k].name}</span><span class="trk"><i style="width:${Math.max(4, v / top[0][1] * 100)}%;background:${tint(k)}"></i></span><b>${rm(v)}</b></button>`).join('')}</section>` : ''}
+  <section class="went"><div class="lab"><h2>Latest</h2><button data-hflt="all">See all</button></div>${months[now].slice(0, 5).map(t => txRow(t, `${dName(t.d)} · ${CAT[t.cat].name}`)).join('')}</section></div></div></div>`;
 }
 
 const head = (title, sub, more) => `<div class="bar"><button class="round back" data-go="home" aria-label="Back"><svg width="9" height="15" viewBox="0 0 9 15" aria-hidden="true"><path d="M7.500 1.500l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="mid"><b>${title}</b>${sub ? `<span class="mono sub">${sub}</span>` : ''}</div>${more}</div>`;
@@ -146,14 +147,14 @@ function summary(ym, s) {
   // cash added by hand never touched the bank, so it gets its own line and the bank sums still add up
   const hand = s.end != null ? daySum(months[ym].filter(t => t.b == null)) : daySum([]);
   const bars = (list, sign) => list.map(([k, v]) => `<button class="cat" data-cat="${sign > 0 ? 'in:' : ''}${k}">${icon(k)}<span class="t"><span><em>${CAT[k].name}</em><em class="${sign > 0 ? 'pos' : 'neg'}">${sign > 0 ? '+' : '−'}${rm(v)}</em></span><span class="trk"><i class="${sign > 0 ? 'gr' : 'rd'}" style="width:${Math.max(1.5, v / list[0][1] * 100)}%"></i></span></span></button>`).join('');
-  const inn = s.in - hand.in, out = s.out - hand.out, most = Math.max(inn, out, 1);
-  let h = stale.has(ym) ? '<button class="note again" data-act="upload">Upload this PDF again to add shop names and balance</button>' : '';
-  const step1 = 56;
-  h += some.length ? `<div class="stack" style="height:${some.length * step1 + 26}px">${some.map(([k, v], i) => `<button data-cat="${k}" style="top:${i * step1}px;--r:${[-2, 1.4, -1, 1.8, -1.5][i % 5]}deg;--i:${i};background:${tint(k)}">${icon(k)}<span>${CAT[k].name}</span><b>${rm(v)}</b></button>`).join('')}</div>` : '';
-  h += `<div class="pocket">${Pet.face(feel(s.net / s.limit))}<p class="ft">That’s ${rm(s.net)} of a ${rm(s.limit)} limit.</p>${s.top.length > 5 ? `<button class="txt" data-act="cats">${allCats ? 'Show fewer cards' : `Show all ${s.top.length} cards`}</button>` : ''}<div class="slipb lines">
+  const inn = s.in - hand.in, out = s.out - hand.out;
+  let h = flow([['Cash in', rm(s.in), 'pos'], ['Cash out', rm(s.out), 'neg'], ['Balance', s.end != null ? rm(s.end) : '–']]) + (stale.has(ym) ? '<button class="note again" data-act="upload">Upload this PDF again to add shop names and balance</button>' : '');
+  const step1 = 47;
+  h += some.length ? `<div class="stack" style="height:${some.length * step1 + 16}px">${some.map(([k, v], i) => `<button data-cat="${k}" style="top:${i * step1}px;--r:${[-2, 1.4, -1, 1.8, -1.5][i % 5]}deg;--i:${i};background:${tint(k)}">${icon(k)}<span>${CAT[k].name}</span><b>${rm(v)}</b></button>`).join('')}</div>` : '';
+  h += `<div class="pocket"><div class="pkt">${Pet.face(feel(s.net / s.limit))}<p class="ft">That’s ${rm(s.net)} of a ${rm(s.limit)} limit.</p></div>${s.top.length > 5 ? `<button class="txt" data-act="cats">${allCats ? 'Show fewer cards' : `Show all ${s.top.length} cards`}</button>` : ''}<div class="slipb lines">
   ${s.end != null ? `<div><span>Balance brought forward</span><b>${rm(s.start)}</b></div>` : ''}
-  <div><span>Cash in</span><b class="pos">+${rm(inn)}</b></div><span class="trk"><i class="gr" style="width:${inn / most * 100}%"></i></span>
-  <div><span>Cash out</span><b class="neg">−${rm(out)}</b></div><span class="trk"><i class="rd" style="width:${out / most * 100}%"></i></span>
+  <div><span>Cash in</span><b class="pos">+${rm(inn)}</b></div>
+  <div><span>Cash out</span><b class="neg">−${rm(out)}</b></div>
   ${hand.in ? `<div><span>Cash in added by hand</span><b class="pos">+${rm(hand.in)}</b></div>` : ''}${hand.out ? `<div><span>Cash out added by hand</span><b class="neg">−${rm(hand.out)}</b></div>` : ''}
   ${s.end != null ? `<div class="end"><span>Ending balance</span><b class="fig">${rm(s.end)}</b></div>` : ''}</div></div>`;
   if (unk.length) h += `<button class="row" data-act="sort"><span class="tile">${icon('unknown')}</span><span class="t"><b>Sort ${unk.length} unknown</b></span>${chev}</button>`;
@@ -179,8 +180,8 @@ const match = t => !filter || (filter === 'in' ? t.a > 0 : filter === 'out' ? t.
 
 // One ticket per week of allowance. Used ones are torn off, and the next one is ready to go.
 function tickets(p, wk) {
-  const all = p.weeks + wk, each = Math.max(1, Math.ceil(all / 24)), n = Math.ceil(all / each), used = Math.floor(p.weeks / each); if (!wk) return '';
-  return `<div class="tix ${n > 18 ? 'four' : ''}" role="img" aria-label="${p.weeks} weeks given, ${wk} weeks left">${Array.from({length: n}, (_, i) => `<div class="${i < used ? 'gone' : i === used ? 'next' : ''}" style="--i:${i}"><small>${each > 1 ? `${i * each + 1}–${Math.min(all, (i + 1) * each)}` : `Week ${i + 1}`}</small>${i < used ? 'torn' : short(set.weekly * each)}</div>`).join('')}</div>`;
+  const all = p.weeks + wk, each = Math.max(1, Math.ceil(all / 30)), n = Math.ceil(all / each), used = Math.floor(p.weeks / each); if (!wk) return '';
+  return `<div class="tix ${n > 24 ? 'many' : ''}" role="img" aria-label="${p.weeks} weeks given, ${wk} weeks left">${Array.from({length: n}, (_, i) => `<div class="${i < used ? 'gone' : i === used ? 'next' : ''}" style="--i:${i}"><small>${each > 1 ? `${i * each + 1}–${Math.min(all, (i + 1) * each)}` : `Wk ${i + 1}`}</small>${i < used ? 'torn' : short(set.weekly * each)}</div>`).join('')}</div>`;
 }
 function scholarship() {
   const p = pot(), edit = '<button class="round" data-act="pot" aria-label="Edit scholarship balance"><svg width="19" height="19" viewBox="0 0 19 19" aria-hidden="true"><path d="M12.500 3l3.500 3.500L6 16.500l-4 .5.500-4z" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"/></svg></button>';
@@ -285,7 +286,7 @@ function party() {
 
 // ---------- the wallet ----------
 function facts() {
-  const ym = list()[0]; if (!ym) return ['Feed me a statement.'];
+  const ym = shown(); if (!ym) return ['Feed me a statement.'];
   const s = totals(ym), rows = months[ym], m = MONTHS[+ym.slice(5) - 1], out = rows.filter(t => t.a < 0 && !['tomom', 'own'].includes(t.cat)), most = out.reduce((x, t) => !x || t.a < x.a ? t : x, null), left = s.limit - s.net;
   const span = +rows[0].d.slice(8), quiet = span - new Set(out.map(t => t.d)).size, by = {}; for (const t of out) by[t.name] = (by[t.name] || 0) + 1;
   const fav = Object.entries(by).sort((x, y) => y[1] - x[1])[0];
@@ -334,7 +335,7 @@ function render() {
   if (before === d) { for (const [id, val] of typed) if ($(id) && !$(id).dataset.bud) $(id).value = val; if (at && document.activeElement?.id !== at && $('detail').contains($(at))) $(at).focus({preventScroll: true}); if ($('verdict')) $('verdict').innerHTML = verdict(money($('want-price').value)); }
   if (lastView !== null && lastView !== v) toTop();
   lastView = v;
-  const on = v[0] === 'c' ? 'cal' : /^trends/.test(v) ? 'tr' : /^plan/.test(v) ? 'pl' : 'home', cal = v[0] === 'm' ? v.slice(2) : list()[0] || today().slice(0, 7);
+  const on = v[0] === 'c' ? 'cal' : /^trends/.test(v) ? 'tr' : /^plan/.test(v) ? 'pl' : 'home', cal = v[0] === 'm' ? v.slice(2) : shown() || today().slice(0, 7);
   const tabs = [['home', 'home', 'Home'], ['cal', 'c-' + cal, 'Calendar'], ['tr', 'trends-months', 'Trends'], ['pl', 'plan-budgets', 'Plan']].map(([k, go, t]) => `<button data-go="${go}" ${on === k ? 'aria-current="page"' : ''}>${ico(k)}${t}</button>`);
   tabs.splice(2, 0, `<button data-act="add"><span class="addi">${ico('add')}</span>Add</button>`);
   $('nav').innerHTML = tabs.join('');
@@ -467,7 +468,7 @@ const act = {
   newgoal: () => openGoal(null),
   delgoal: b => { if (ready() && sure(b, 'Tap Delete again to remove this goal.')) attempt(async () => { await saveGoals(l => l.filter(g => g.id !== goalId)); $('d-goal').close(); }); },
   cats: () => { allCats = !allCats; render(); },
-  sort: () => { const q = months[openMonth()].filter(t => t.cat === 'unknown').map(t => t.id); if (q.length) openTx(find(q[0]), q); },
+  sort: () => { const q = months[openMonth() || shown()].filter(t => t.cat === 'unknown').map(t => t.id); if (q.length) openTx(find(q[0]), q); },
   newcat: () => openCat(null, editing.up),
   newcat2: () => openCat(null, false),
   cats2: () => { catList(); $('d-cats').showModal(); $('d-cats').scrollTop = 0; },
@@ -482,6 +483,7 @@ document.addEventListener('click', e => {
   const d = b.dataset;
   if (d.act) return act[d.act](b);
   if (d.go) { filter = null; tab = 'sum'; if (location.hash.slice(1) === d.go) render(); else location.hash = d.go; }
+  else if (d.hflt) { goFilter = d.hflt; location.hash = 'm-' + shown(); }
   else if (d.tx) openTx(find(d.tx));
   else if (d.cat) { filter = d.cat; tab = 'tx'; render(); toTop(); }
   else if (d.tab) { tab = d.tab; filter = null; render(); }
@@ -542,7 +544,8 @@ $('detail').addEventListener('submit', e => { if (e.target.id !== 'f-want') retu
 let sx = null, sy = 0;
 $('detail').addEventListener('touchstart', e => { sx = e.target.closest('.cal') ? e.touches[0].clientX : null; sy = e.touches[0].clientY; }, {passive: true});
 $('detail').addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { const b = document.querySelectorAll('.calnav .round')[dx < 0 ? 1 : 0]; if (b && !b.disabled) b.click(); } }, {passive: true});
-addEventListener('hashchange', () => { filter = null; render(); });
+addEventListener('hashchange', () => { filter = goFilter === 'all' ? null : goFilter; if (goFilter) tab = 'tx'; goFilter = null; if (/^m-/.test(view())) homeYm = view().slice(2); render(); });
+$('home').addEventListener('change', e => { if (e.target.id === 'home-month') { homeYm = e.target.value; fact = 0; render(); } });
 
 render();
 Store.start(load);
