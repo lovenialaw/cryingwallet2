@@ -124,7 +124,7 @@ const inOut = (s, tap) => flow([['Cash in', rm(s.in), 'pos', tap && 'data-hflt="
 function home() {
   const l = list(), now = shown(), p = pot();
   if (mode === 'loading') return `<div class="scene">${sea(430, `<div class="pw" style="top:236px">${Pet.float('side', 0)}</div>`)}<p class="say0">Opening up…</p></div>`;
-  if (!now) return `<div class="scene empty0"><div class="bar"><h1 class="ft">Crying wallet</h1></div><p class="say0">Feed me a statement.<br>I’ll tell you where it all went.</p>${status()}
+  if (!now) return `<div class="scene empty0"><div class="bar"><img class="logo" src="logo.svg" alt=""><h1 class="ft">Crying wallet</h1></div><p class="say0">Feed me a statement.<br>I’ll tell you where it all went.</p>${status()}
   ${sea(430, `<button class="pw" data-act="wob" aria-label="Poke the wallet" style="top:236px">${Pet.float('sob', 0)}</button>`)}
   <div class="deep"><button class="big1" data-act="upload">Upload statement</button></div></div>`;
   const s = totals(now), left = s.limit - s.net, part = s.net / s.limit, over = left < 0, unk = s.unknown, cats = s.top.slice(0, 4), debt = oweNow()[0];
@@ -322,7 +322,7 @@ function more() {
     + card('Look back', go('trends', 'Compare months', '', 'trends-months') + go('stores', 'Top places', 'Who you pay and who pays you', 'trends-places') + go('subs', 'Subscriptions', '', 'trends-subs'))
     + card('Share', line('exam', 'PDF report', 'A formal report to show someone', '', 'data-act="report"'))
     + card('App', line('income', 'Upload statement', '', '', 'data-act="upload"') + line('star', 'Categories', '', '', 'data-act="cats2"') + line('own', 'Settings', '', '', 'data-act="settings"'))
-    + (mode === 'local' ? '<p class="note">Your data is saved only in this browser.</p>' : '');
+    + (mode === 'local' ? '<p class="note">Your data is saved only in this browser.</p>' : '') + '<div class="brand ft"><img class="logo" src="logo.svg" alt="">Crying wallet</div>';
 }
 
 // ---------- the wallet ----------
