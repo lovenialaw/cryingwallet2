@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Crying wallet</title>
-<meta name="claude:search" content="A monthly spending tracker, or budget app, for Malaysian bank statements. Upload a PDF statement and it splits cash in and cash out, sorts each transaction by receiver name, and lets you fix the category or make your own. A calendar shows cash in and out day by day, trends compare months, places and subscriptions, and a planner has category budgets, savings goals and a 24-hour wait list. It tracks how much scholarship allowance is left. A pink cartoon wallet cries as money is spent: tears rise on the home screen towards the spending limit, calendar days are teardrops, categories are cards tucked in the wallet and the scholarship is a sheet of weekly tickets.">
+<meta name="claude:search" content="A monthly spending tracker, or budget app, for Malaysian bank statements. Upload a PDF statement and it splits cash in and cash out, sorts each transaction by receiver name, and lets you fix the category or make your own. A calendar shows cash in and out day by day, trends compare months, places and subscriptions, and a planner has category budgets, savings goals and a 24-hour wait list. An I owe page tracks debts: who you borrowed money from, how much is left, when to pay and what you have paid back. It tracks how much scholarship allowance is left. A pink cartoon wallet cries as money is spent: tears rise on the home screen towards the spending limit, calendar days are teardrops, categories are cards tucked in the wallet and the scholarship is a sheet of weekly tickets.">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#141d4d">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gabarito:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=3"></head>
+<link rel="stylesheet" href="style.css?v=4"></head>
 <body data-view="home">
 <main class="app"><section class="pane" id="home" aria-label="Home"></section><section class="pane" id="detail" aria-label="Details"></section></main>
 <nav id="nav" aria-label="Main"></nav>
@@ -33,6 +33,22 @@
 <div class="two"><label class="f"><span>Target (RM)</span><input id="goal-target" inputmode="decimal" autocomplete="off" required></label><label class="f"><span>Saved so far (RM)</span><input id="goal-saved" inputmode="decimal" autocomplete="off"></label></div>
 <p class="err" id="goal-err" role="alert"></p><div class="acts"><button class="dark">Save</button><button type="button" class="txt del" data-act="delgoal" id="goal-del">Delete</button></div></form></dialog>
 
+<dialog id="d-owe" aria-labelledby="h-owe"><form class="in" id="f-owe"><div class="bar"><h2 id="h-owe">Money I owe</h2><button type="button" class="round" data-act="close" aria-label="Close">✕</button></div>
+<div class="two"><label class="f"><span>Who?</span><input id="owe-name" list="owe-people" maxlength="40" autocomplete="off" required></label><label class="f"><span>Amount (RM)</span><input id="owe-amount" inputmode="decimal" autocomplete="off" required placeholder="50"></label></div><datalist id="owe-people"></datalist>
+<label class="f"><span>What for? (optional)</span><input id="owe-what" maxlength="60" autocomplete="off"></label>
+<div class="two"><label class="f"><span>Borrowed on</span><input id="owe-date" type="date" required></label><label class="f"><span>Pay by (optional)</span><input id="owe-due" type="date"></label></div>
+<p class="err" id="owe-err" role="alert"></p><div class="acts"><button class="dark">Add</button></div></form></dialog>
+
+<dialog id="d-pay" aria-labelledby="h-pay"><form class="in" id="f-pay"><div class="bar"><h2 id="h-pay">Pay back</h2><button type="button" class="round" data-act="close" aria-label="Close">✕</button></div>
+<div class="two"><label class="f"><span>Amount (RM)</span><input id="pay-amount" inputmode="decimal" autocomplete="off" required></label><label class="f"><span>Paid on</span><input id="pay-date" type="date" required></label></div>
+<button type="button" class="tick payall" id="pay-all" data-act="payall"></button>
+<p class="err" id="pay-err" role="alert"></p><div class="acts"><button class="dark">Save</button></div></form></dialog>
+
+<dialog id="d-per" aria-labelledby="per-left"><form class="in" id="f-per"><div class="bar"><h2 id="per-left"></h2><button type="button" class="round" data-act="close" aria-label="Close">✕</button></div>
+<div id="per-log"></div>
+<div class="two" style="margin-top:16px"><label class="f"><span>Name</span><input id="per-name" maxlength="40" autocomplete="off" required></label><label class="f"><span>Pay by</span><input id="per-due" type="date"></label></div>
+<p class="err" id="per-err" role="alert"></p><div class="acts"><button class="dark">Save</button><button type="button" class="txt del" data-act="delper">Delete</button></div></form></dialog>
+
 <dialog id="d-set" aria-labelledby="h-set"><form class="in" id="f-set"><div class="bar"><h2 id="h-set">Settings</h2><button type="button" class="round" data-act="close" aria-label="Close">✕</button></div>
 <label class="f"><span>Weekly spending limit (RM)</span><input id="set-weekly" inputmode="decimal" autocomplete="off"></label>
 <label class="f"><span>Mom’s name on bank statements</span><input id="set-mom" autocomplete="off"></label>
@@ -51,6 +67,6 @@
 <div class="rmv" id="cat-gone"><label class="f"><span id="cat-to-t"></span><select id="cat-to"></select></label><button type="button" class="pill" data-act="dropcat">Remove category</button></div></form></dialog>
 
 <div class="toast" id="toast" role="status" hidden></div>
-<script src="wallet.js?v=3"></script><script src="icons.js?v=3"></script><script src="categories.js?v=3"></script><script src="parser.js?v=3"></script><script src="store.js?v=3"></script><script src="app.js?v=3"></script>
+<script src="wallet.js?v=4"></script><script src="icons.js?v=4"></script><script src="categories.js?v=4"></script><script src="parser.js?v=4"></script><script src="store.js?v=4"></script><script src="app.js?v=4"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body></html>

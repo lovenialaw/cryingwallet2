@@ -17,7 +17,7 @@ const DEFAULTS = {weekly: 25000, mom: '', sponsor: '', own: '', rules: [], pot: 
 const SAVED_FAIL = 'That didn’t save. Check your connection and try again.';
 
 let set = DEFAULTS, months = {}, mode = 'loading', filter = null, batch = [], editing = null, calDay = null, tab = 'sum', weeks = new Set(), allCats = false, stale = new Set();
-let goals = [], wish = [], trCat = '', trMonth = '', plSign = -1, plOpen = '', plFind = '', cut = new Set(), fact = 0, seen = false, homeYm = '', goFilter = null;
+let goals = [], wish = [], owes = [], trCat = '', trMonth = '', plSign = -1, plOpen = '', plFind = '', cut = new Set(), fact = 0, seen = false, homeYm = '', goFilter = null;
 
 // ---------- data ----------
 function load(docs, m) {
@@ -37,7 +37,7 @@ function load(docs, m) {
     (months[t.d.slice(0, 7)] ||= []).push(x);
   }
   for (const k in months) months[k] = months[k].sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0).reverse();
-  goals = docs.goals?.list || []; wish = docs.wish?.list || [];
+  goals = docs.goals?.list || []; wish = docs.wish?.list || []; owes = docs.owe?.list || [];
   if (!CAT[trCat]) trCat = '';
   render(); addCats();
   if ($('d-cats').open) catList();
@@ -112,15 +112,15 @@ function home() {
   if (mode === 'loading') return `<div class="scene">${sea(430, `<div class="pw" style="top:236px">${Pet.float('side', 0)}</div>`)}<p class="say">Opening up…</p></div>`;
   if (!now) return `<div class="scene empty0"><div class="bar"><h1 class="ft">Crying wallet</h1><span class="sp"></span>${gear}</div><p class="say">Feed me a statement.<br>I’ll tell you where it all went.</p>${status()}
   ${sea(430, `<button class="pw" data-act="wob" aria-label="Poke the wallet" style="top:236px">${Pet.float('sob', 0)}</button>`)}
-  <div class="deep"><div class="col"><button class="big1" data-act="upload">Upload statement</button><button class="tick" data-go="scholarship">Scholarship${p ? ' ' + rm(p.left) : ''}</button></div></div></div>`;
+  <div class="deep"><div class="col"><button class="big1" data-act="upload">Upload statement</button><button class="tick" data-go="scholarship">Scholarship${p ? ' ' + rm(p.left) : ''}</button><button class="tick" data-go="plan-owe">I owe${owes.length ? ' ' + rm(oweAll()) : ''}</button></div></div></div>`;
   // the water moves between these two heights, so the whole scene stays about 270px tall
   const TOP = 192, ZERO = 262, s = totals(now), part = s.net / s.limit, over = part > 1, y = Math.round(ZERO - (ZERO - TOP) * Math.min(1.12, part)), f = facts();
-  const mark = (at, t) => `<span class="mark" style="top:${at}px;color:${at > y + 4 ? '#fff' : INK}">${t}</span>`, unk = months[now].filter(t => t.cat === 'unknown').length, top = s.top.slice(0, 4), wk = p && set.weekly > 0 ? Math.max(0, Math.floor(p.left / set.weekly)) : 0;
+  const mark = (at, t) => `<span class="mark" style="top:${at}px;color:${at > y + 4 ? '#fff' : INK}">${t}</span>`, unk = months[now].filter(t => t.cat === 'unknown').length, top = s.top.slice(0, 4);
   return `<div class="scene ${seen ? '' : 'rise'}"><div class="bar"><h1 class="ft pickm">${MONTHS[+now.slice(5) - 1]}${l.length > 1 ? `<svg width="17" height="11" viewBox="0 0 17 11" aria-hidden="true"><path d="M2 2l6.500 6.500L15 2" fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg><select id="home-month" aria-label="Choose a month">${l.map(m => `<option value="${m}" ${m === now ? 'selected' : ''}>${mName(m)}</option>`).join('')}</select>` : ''}</h1><span class="sp"></span><button class="pill" data-act="upload">Upload</button>${gear}</div>${status()}
   <div class="tide">${sea(y, `<button class="pw ${over ? 'under' : ''}" data-act="poke" aria-label="Ask the wallet" style="top:${y - (over ? 42 : 121)}px">${Pet.float(over || part > .85 ? 'sob' : feel(part), s.in > s.out ? 2 : s.in ? 1 : 0, over)}</button>`)}
   <p class="say" id="say" aria-live="polite">${esc(f[fact % f.length])}</p>${mark(TOP, rm(s.limit) + ' limit')}${mark(ZERO, '0')}
   <div class="deep"><div class="trio"><button class="gin" data-hflt="in"><small>Cash in</small><b>${rm(s.in)}</b></button><button class="gout" data-hflt="out"><small>Cash out</small><b>${rm(s.out)}</b></button><button data-go="m-${now}"><small>Balance</small><b>${s.end != null ? rm(s.end) : '–'}</b></button></div>
-  <div class="duo"><button class="tick" data-go="scholarship"><small>Scholarship left</small>${p ? rm(p.left) : 'Set it'}${p && wk ? `<small>${wk} week${wk === 1 ? '' : 's'}</small>` : ''}</button>${unk ? `<button class="tick sortit" data-act="sort"><small>To sort</small>${unk} unknown</button>` : ''}</div>
+  <div class="duo"><button class="tick" data-go="scholarship"><small>Scholarship</small>${p ? rm(p.left) : 'Set it'}</button><button class="tick owes" data-go="plan-owe"><small>I owe</small>${owes.length ? rm(oweAll()) : 'Add'}</button>${unk ? `<button class="tick sortit" data-act="sort"><small>Unknown</small>${unk} to sort</button>` : ''}</div>
   ${top.length ? `<section class="went"><div class="lab"><h2>Where it went</h2><button data-go="m-${now}">See all</button></div>${top.map(([k, v]) => `<button class="wrow" data-hflt="${k}">${icon(k)}<span>${CAT[k].name}</span><span class="trk"><i style="width:${Math.max(4, v / top[0][1] * 100)}%;background:${tint(k)}"></i></span><b>${rm(v)}</b></button>`).join('')}</section>` : ''}
   <section class="went"><div class="lab"><h2>Latest</h2><button data-hflt="all">See all</button></div>${months[now].slice(0, 5).map(t => txRow(t, `${dName(t.d)} · ${CAT[t.cat].name}`)).join('')}</section></div></div></div>`;
 }
@@ -244,7 +244,7 @@ function subs() {
 
 // ---------- plan ----------
 function plan(which) {
-  return pageHead('Plan', 'plan', which, [['budgets', 'Budgets'], ['goals', 'Goals'], ['wait', 'Wait list']]) + (which === 'goals' ? goalView() : which === 'wait' ? waitView() : budgetView());
+  return pageHead('Plan', 'plan', which, [['owe', 'I owe'], ['budgets', 'Budgets'], ['goals', 'Goals'], ['wait', 'Wait list']]) + (which === 'owe' ? oweView() : which === 'goals' ? goalView() : which === 'wait' ? waitView() : budgetView());
 }
 const budgetLine = (used, lim) => lim ? `${rm(Math.abs(lim - used))} ${used > lim ? 'over' : 'left'}` : 'No limit';
 function budgetView() {
@@ -261,6 +261,30 @@ function goalView() {
     + (goals.length ? '' : `<div class="solo">${Pet.stand('joy', '', 2)}</div>`) + `<div class="acts" style="margin-top:18px"><button class="dark" data-act="newgoal">New goal</button></div>`;
 }
 
+// ---------- money owed: one entry per person, each with a log of borrowing (+) and paying back (−) ----------
+const owed = p => p.log.reduce((n, x) => n + x.a, 0);
+const lent = p => p.log.reduce((n, x) => x.a > 0 ? n + x.a : n, 0);
+const oweAll = () => owes.reduce((n, p) => n + Math.max(0, owed(p)), 0);
+// the soonest date first, then the smallest amount
+const oweNow = () => owes.filter(p => owed(p) > 0).sort((x, y) => (x.due || '9') < (y.due || '9') ? -1 : (x.due || '9') > (y.due || '9') ? 1 : owed(x) - owed(y));
+const people = n => `${n} ${n === 1 ? 'person' : 'people'}`;
+const dFull = d => dName(d) + (d.slice(0, 4) === today().slice(0, 4) ? '' : ' ' + d.slice(0, 4));
+function dueTag(d) {
+  if (!d) return '';
+  const n = Math.round((Date.parse(d) - Date.parse(today())) / 864e5);
+  return `<span class="due ${n < 0 ? 'late' : n <= 7 ? 'soon' : ''}">${n < 0 ? `${-n} day${n === -1 ? '' : 's'} late` : n === 0 ? 'Pay today' : n === 1 ? 'Pay tomorrow' : `Pay by ${dFull(d)}`}</span>`;
+}
+function oweView() {
+  const now = oweNow(), done = owes.filter(p => owed(p) <= 0), tot = oweAll(), add = '<div class="acts"><button class="dark" data-act="newowe">Add money I owe</button></div>';
+  if (!owes.length) return `<div class="solo">${Pet.stand('side')}</div><p class="ft mid2">Who do you owe?</p>${add}`;
+  const took = now.reduce((n, p) => n + lent(p), 0), bal = list()[0] && totals(list()[0]).end;
+  let h = `<div class="panel tint owet" style="background:${tot ? '#ff8fb4' : '#7be495'}">${Pet.face(!tot ? 'joy' : now.some(p => p.due && p.due < today()) ? 'sob' : 'side')}<div><span class="mono">${tot ? `You owe ${people(now.length)}` : 'All paid back'}</span><div class="fig">${rm(tot)}</div>${tot && took > tot ? `<span class="mono">${rm(took - tot)} paid back so far</span>` : ''}</div></div>`;
+  if (tot && bal != null) h += `<div class="lines panel"><div><span>Balance at end of ${MONTHS[+list()[0].slice(5) - 1]}</span><b>${rm(bal)}</b></div><div><span>If you paid everyone</span><b class="${bal < tot ? 'neg' : 'pos'}">${rm(bal - tot)}</b></div></div>`;
+  h += add + '<div class="owel">' + now.map(p => { const left = owed(p), all = lent(p), note = p.log.filter(x => x.a > 0 && x.w).map(x => x.w).pop(); return `<div class="panel owe"><button class="gn" data-per="${esc(p.id)}"><b>${esc(p.n)}</b><span class="mono">Details</span></button><div class="owem"><div class="fig">${rm(left)}${left < all ? ` <small>of ${rm(all)}</small>` : ''}</div>${dueTag(p.due)}</div>${note ? `<span class="mono">${esc(note)}</span>` : ''}${left < all ? `<span class="trk"><i class="gr" style="width:${(1 - left / all) * 100}%"></i></span>` : ''}<div class="put"><button class="pay" data-pay="${esc(p.id)}">Pay back</button><button data-more="${esc(p.id)}">Borrowed more</button></div></div>`; }).join('') + '</div>';
+  if (done.length) h += `<div class="lab"><h2>Paid back</h2></div>${done.map(p => `<button class="row" data-per="${esc(p.id)}"><span class="tile">${icon('refund')}</span><span class="t"><b>${esc(p.n)}</b><span class="mono">${rm(lent(p))} in total</span></span>${chev}</button>`).join('')}`;
+  return h;
+}
+
 const DAY = 864e5;
 function verdict(a) {
   if (!(a > 0)) return `${Pet.stand('side')}<div><b>How much is it?</b></div>`;
@@ -275,6 +299,7 @@ function waitView() {
   return h;
 }
 const saveGoals = fn => Store.write('goals', doc => ({list: fn(doc?.list || [])}));
+const saveOwe = fn => Store.write('owe', doc => ({list: fn(doc?.list || [])}));
 const saveWish = fn => Store.write('wish', doc => ({list: fn(doc?.list || [])}));
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 function party() {
@@ -290,7 +315,7 @@ function facts() {
   const s = totals(ym), rows = months[ym], m = MONTHS[+ym.slice(5) - 1], out = rows.filter(t => t.a < 0 && !['tomom', 'own'].includes(t.cat)), most = out.reduce((x, t) => !x || t.a < x.a ? t : x, null), left = s.limit - s.net;
   const span = +rows[0].d.slice(8), quiet = span - new Set(out.map(t => t.d)).size, by = {}; for (const t of out) by[t.name] = (by[t.name] || 0) + 1;
   const fav = Object.entries(by).sort((x, y) => y[1] - x[1])[0];
-  return [left < 0 ? `I’m ${rm(-left)} underwater.` : `${rm(left)} more and I’m underwater.`, most && `Biggest cash out: ${most.name}, ${rm(-most.a)}`, `${rm(s.in)} came in during ${m}`, fav && fav[1] > 1 && `You paid ${fav[0]} ${fav[1]} times`, quiet > 0 && `${quiet} day${quiet === 1 ? '' : 's'} with no spending`, saveLine()].filter(Boolean);
+  return [left < 0 ? `I’m ${rm(-left)} underwater.` : `${rm(left)} more and I’m underwater.`, most && `Biggest cash out: ${most.name}, ${rm(-most.a)}`, `${rm(s.in)} came in during ${m}`, oweAll() > 0 && `You owe ${people(oweNow().length)} ${rm(oweAll())}`, fav && fav[1] > 1 && `You paid ${fav[0]} ${fav[1]} times`, quiet > 0 && `${quiet} day${quiet === 1 ? '' : 's'} with no spending`, saveLine()].filter(Boolean);
 }
 const saveLine = () => { const x = wish.filter(w => w.st === 'skip').reduce((n, w) => n + w.a, 0); return x && `You skipped ${rm(x)} of buying`; };
 // ---------- calendar ----------
@@ -319,7 +344,7 @@ function calendar(ym) {
   return h;
 }
 
-const view = () => { const v = location.hash.slice(1); return v === 'scholarship' || /^(trends-(months|places|subs)|plan-(budgets|goals|wait))$/.test(v) || (/^c-\d{4}-(0[1-9]|1[0-2])$/.test(v)) || (/^m-/.test(v) && months[v.slice(2)]) ? v : 'home'; };
+const view = () => { const v = location.hash.slice(1); return v === 'scholarship' || /^(trends-(months|places|subs)|plan-(owe|budgets|goals|wait))$/.test(v) || (/^c-\d{4}-(0[1-9]|1[0-2])$/.test(v)) || (/^m-/.test(v) && months[v.slice(2)]) ? v : 'home'; };
 let lastView = null;
 // on a computer the phone frame scrolls, on a phone the page does
 const toTop = () => { scrollTo(0, 0); document.querySelector('.app').scrollTop = 0; };
@@ -336,7 +361,7 @@ function render() {
   if (lastView !== null && lastView !== v) toTop();
   lastView = v;
   const on = v[0] === 'c' ? 'cal' : /^trends/.test(v) ? 'tr' : /^plan/.test(v) ? 'pl' : 'home', cal = v[0] === 'm' ? v.slice(2) : shown() || today().slice(0, 7);
-  const tabs = [['home', 'home', 'Home'], ['cal', 'c-' + cal, 'Calendar'], ['tr', 'trends-months', 'Trends'], ['pl', 'plan-budgets', 'Plan']].map(([k, go, t]) => `<button data-go="${go}" ${on === k ? 'aria-current="page"' : ''}>${ico(k)}${t}</button>`);
+  const tabs = [['home', 'home', 'Home'], ['cal', 'c-' + cal, 'Calendar'], ['tr', 'trends-months', 'Trends'], ['pl', 'plan-owe', 'Plan']].map(([k, go, t]) => `<button data-go="${go}" ${on === k ? 'aria-current="page"' : ''}>${ico(k)}${t}</button>`);
   tabs.splice(2, 0, `<button data-act="add"><span class="addi">${ico('add')}</span>Add</button>`);
   $('nav').innerHTML = tabs.join('');
 }
@@ -465,6 +490,9 @@ const act = {
   add: () => { if (view()[0] === 'c' && calDay) $('add-date').value = calDay; else if (!$('add-date').value) { const m = openMonth(); $('add-date').value = m && m !== today().slice(0, 7) ? `${m}-${p2(days(m))}` : today(); } addCats(); $('add-err').textContent = ''; $('d-add').showModal(); },
   poke: b => { const l = facts(); fact = (fact + 1) % l.length; $('say').textContent = l[fact]; act.wob(b); },
   wob: b => { const s = b.querySelector('svg'); s.classList.remove('wob'); void s.getBoundingClientRect(); s.classList.add('wob'); },
+  newowe: () => openOwe(null),
+  payall: () => { const p = owes.find(x => x.id === oweId); if (p) $('pay-amount').value = owed(p) / 100; },
+  delper: b => { if (ready() && sure(b, 'Tap Delete again to remove this person and their history.')) attempt(async () => { await saveOwe(l => l.filter(p => p.id !== oweId)); $('d-per').close(); toast('Deleted.'); }); },
   newgoal: () => openGoal(null),
   delgoal: b => { if (ready() && sure(b, 'Tap Delete again to remove this goal.')) attempt(async () => { await saveGoals(l => l.filter(g => g.id !== goalId)); $('d-goal').close(); }); },
   cats: () => { allCats = !allCats; render(); },
@@ -498,6 +526,10 @@ document.addEventListener('click', e => {
   else if (d.addbud) { if (ready()) { const used = totals(list()[0]).cats[d.addbud] || 0; attempt(() => saveSet(s => ({budgets: {...s.budgets, [d.addbud]: Math.max(5000, Math.round(used / 500) * 500)}}))); } }
   else if (d.unbud) { if (ready()) attempt(() => saveSet(s => { const x = {...s.budgets}; delete x[d.unbud]; return {budgets: x}; })); }
   else if (d.goal) openGoal(goals.find(g => g.id === d.goal));
+  else if (d.per) openPer(d.per);
+  else if (d.pay) openPay(d.pay);
+  else if (d.more) openOwe(owes.find(p => p.id === d.more));
+  else if (d.unlog) { if (ready() && sure(b, 'Tap ✕ again to remove this line.')) attempt(async () => { await saveOwe(l => l.map(p => p.id === oweId ? {...p, log: p.log.filter(x => x.id !== d.unlog)} : p).filter(p => p.log.some(x => x.a > 0))); if (owes.some(p => p.id === oweId)) perLog(); else $('d-per').close(); }); }
   else if (d.put) { if (ready()) attempt(async () => { let done = false; await saveGoals(l => l.map(g => { if (g.id !== d.id) return g; const s = g.s + d.put * 100; done = g.s < g.t && s >= g.t; return {...g, s}; })); if (done) party(); }); }
   else if (d.wish) { if (ready()) attempt(async () => { const w = wish.find(x => x.id === d.id); await saveWish(l => l.map(x => x.id === d.id ? {...x, st: d.wish} : x)); if (d.wish === 'skip') { party(); toast(`${rm(w.a)} not spent!`); } }); }
   else if (d.cedit) openCat(d.cedit);
@@ -532,6 +564,32 @@ function openGoal(g) { goalId = g?.id || null; $('h-goal').textContent = g ? 'Ed
 $('f-goal').addEventListener('submit', e => { e.preventDefault(); const n = $('goal-name').value.trim().slice(0, 40), t = money($('goal-target').value), s = money($('goal-saved').value || 0);
   if (!n || !(t > 0) || !(s >= 0)) return $('goal-err').textContent = 'Enter a name and amounts, such as 500.';
   if (ready()) attempt(async () => { await saveGoals(l => goalId ? l.map(g => g.id === goalId ? {...g, n, t, s} : g) : [...l, {id: newId(), n, t, s}]); $('d-goal').close(); }); });
+let oweId = null;
+const isDay = d => /^20\d\d-\d\d-\d\d$/.test(d);
+function openOwe(p) {
+  oweId = p?.id || null; $('f-owe').reset(); $('h-owe').textContent = p ? 'Borrowed more' : 'Money I owe'; $('owe-name').value = p?.n || ''; $('owe-name').readOnly = !!p; $('owe-due').value = p?.due || ''; $('owe-date').value = today(); $('owe-err').textContent = '';
+  $('owe-people').innerHTML = p ? '' : owes.map(x => `<option value="${esc(x.n)}"></option>`).join(''); $('d-owe').showModal();
+}
+$('f-owe').addEventListener('submit', e => { e.preventDefault(); const n = $('owe-name').value.replace(/\s+/g, ' ').trim().slice(0, 40), a = money($('owe-amount').value), w = $('owe-what').value.trim().slice(0, 60), due = $('owe-due').value, d = $('owe-date').value;
+  if (!n) return $('owe-err').textContent = 'Enter who you owe.';
+  if (!(a > 0)) return $('owe-err').textContent = 'Enter an amount, such as 50.';
+  if (!isDay(d)) return $('owe-err').textContent = 'Choose the date you borrowed it.';
+  if (ready()) attempt(async () => { const x = {id: newId(), d, a, ...(w ? {w} : {})}, at = newId(); let had = false;
+    // the same name twice is the same person, so their amounts add up
+    await saveOwe(l => { const old = l.find(p => oweId ? p.id === oweId : p.n.toLowerCase() === n.toLowerCase()); had = !!old; return old ? l.map(p => p === old ? {...p, due: due || (oweId ? '' : p.due) || '', log: [...p.log, x]} : p) : [...l, {id: at, n, due, log: [x]}]; });
+    $('d-owe').close(); toast(had ? `Added to what you owe ${n}.` : 'Added.'); }); });
+function openPay(id) { const p = owes.find(x => x.id === id); if (!p) return; oweId = id; $('f-pay').reset(); $('h-pay').textContent = `Pay back ${p.n}`; $('pay-all').textContent = `All of it, ${rm(owed(p))}`; $('pay-date').value = today(); $('pay-err').textContent = ''; $('d-pay').showModal(); }
+$('f-pay').addEventListener('submit', e => { e.preventDefault(); const p = owes.find(x => x.id === oweId), a = money($('pay-amount').value), d = $('pay-date').value; if (!p) return $('d-pay').close();
+  if (!(a > 0)) return $('pay-err').textContent = 'Enter an amount, such as 20.';
+  if (a > owed(p)) return $('pay-err').textContent = `You only owe ${p.n} ${rm(owed(p))}.`;
+  if (!isDay(d)) return $('pay-err').textContent = 'Choose the date you paid.';
+  if (ready()) attempt(async () => { const left = owed(p) - a; await saveOwe(l => l.map(x => x.id === p.id ? {...x, ...(left ? {} : {due: ''}), log: [...x.log, {id: newId(), d, a: -a}]} : x)); $('d-pay').close(); if (!left) party(); toast(left ? `${rm(left)} left to pay ${p.n}.` : `${p.n} is all paid back!`); }); });
+function perLog() { const p = owes.find(x => x.id === oweId); $('per-left').textContent = owed(p) > 0 ? `${rm(owed(p))} left` : 'All paid back';
+  $('per-log').innerHTML = p.log.slice().reverse().sort((x, y) => x.d < y.d ? 1 : x.d > y.d ? -1 : 0).map(x => `<div class="logr"><span class="t"><b>${x.a > 0 ? 'Borrowed' : 'Paid back'}</b><span class="mono">${dName(x.d)} ${x.d.slice(0, 4)}${x.w ? ' · ' + esc(x.w) : ''}</span></span><b>${rm(Math.abs(x.a))}</b><button type="button" class="x" data-unlog="${esc(x.id)}" aria-label="Remove this line">✕</button></div>`).join(''); }
+function openPer(id) { const p = owes.find(x => x.id === id); if (!p) return; oweId = id; $('per-name').value = p.n; $('per-due').value = p.due || ''; $('per-err').textContent = ''; perLog(); $('d-per').showModal(); $('d-per').scrollTop = 0; }
+$('f-per').addEventListener('submit', e => { e.preventDefault(); const n = $('per-name').value.replace(/\s+/g, ' ').trim().slice(0, 40); if (!n) return $('per-err').textContent = 'Enter a name.';
+  if (owes.some(p => p.id !== oweId && p.n.toLowerCase() === n.toLowerCase())) return $('per-err').textContent = 'You already have someone with that name.';
+  if (ready()) attempt(async () => { await saveOwe(l => l.map(p => p.id === oweId ? {...p, n, due: $('per-due').value} : p)); $('d-per').close(); toast('Saved.'); }); });
 $('detail').addEventListener('input', e => { const i = e.target, d = i.dataset;
   if (i.id === 'pl-find') { plFind = i.value; $('pl-rows').innerHTML = placeRows(); }
   else if (d.bud) { const p = i.closest('.bud'), used = +p.dataset.used, lim = i.value * 100; p.classList.toggle('overb', used > lim); p.querySelector('.trk i').style.width = Math.min(100, used / lim * 100) + '%'; p.querySelector('output').textContent = rm(lim); p.querySelector('.st').textContent = budgetLine(used, lim); }
