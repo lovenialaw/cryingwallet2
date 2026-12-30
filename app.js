@@ -320,6 +320,7 @@ function more() {
     + card('Keep track', go('scholar', 'Scholarship', '', 'scholarship', p ? rm(p.left) : '') + go('people', 'Money I owe', '', 'plan-owe', owes.length ? rm(oweAll()) : ''))
     + card('Plan ahead', go('fees', 'Budgets', 'Set a limit for each category', 'plan-budgets') + go('plan', 'Savings goals', 'Save up for something', 'plan-goals') + go('shopping', 'Wait before buying', 'Give yourself 24 hours to decide', 'plan-wait', wait ? `${wait} waiting` : ''))
     + card('Look back', go('trends', 'Compare months', '', 'trends-months') + go('stores', 'Top places', 'Who you pay and who pays you', 'trends-places') + go('subs', 'Subscriptions', '', 'trends-subs'))
+    + card('Share', line('exam', 'PDF report', 'A formal report to show someone', '', 'data-act="report"'))
     + card('App', line('income', 'Upload statement', '', '', 'data-act="upload"') + line('star', 'Categories', '', '', 'data-act="cats2"') + line('own', 'Settings', '', '', 'data-act="settings"'))
     + (mode === 'local' ? '<p class="note">Your data is saved only in this browser.</p>' : '');
 }
@@ -460,6 +461,39 @@ const getPdf = () => lib ||= (async () => {
   lib = null; throw new Error('library');
 })();
 
+// ---------- PDF report ----------
+let maker;
+const getMaker = () => maker ||= (async () => {
+  for (const base of ['https://cdn.jsdelivr.net/npm/', 'https://unpkg.com/']) {
+    try { await script(base + 'jspdf@2.5.2/dist/jspdf.umd.min.js'); await script(base + 'jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js'); return jspdf.jsPDF; } catch (e) {}
+  }
+  maker = null; throw new Error('library');
+})();
+const repRange = () => [$('rep-from').value, $('rep-to').value].sort();
+function repNote() { const [f, t] = repRange(), g = Report.gather(months, f, t); $('rep-note').textContent = g.unknown ? `${g.unknown} payment${g.unknown === 1 ? ' is' : 's are'} still unknown. Sort ${g.unknown === 1 ? 'it' : 'them'} first for a more complete report.` : ''; }
+function openReport() {
+  const l = list(), opts = l.slice().reverse().map(m => `<option value="${m}">${mName(m)}</option>`).join('');
+  if (!l.length) return toast('Upload a statement first.');
+  $('rep-from').innerHTML = $('rep-to').innerHTML = opts; $('rep-from').value = l[l.length - 1]; $('rep-to').value = l[0];
+  $('rep-name').value = set.rep?.name || ''; $('rep-for').value = set.rep?.to || ''; $('rep-pot-f').hidden = !pot(); $('rep-pot').checked = !!pot(); $('rep-owe-f').hidden = !oweAll(); $('rep-owe').checked = false; $('rep-rows').checked = true; $('rep-err').textContent = ''; repNote(); getMaker().catch(() => {}); $('d-rep').showModal(); $('d-rep').scrollTop = 0;
+}
+async function saveFile(blob, filename) {
+  if (window.claude?.use) { const dl = await claude.use('downloads').catch(() => null); if (!dl) throw {code: 'unavailable'}; return dl.save({filename, data: blob}); }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+async function makeReport() {
+  const b = $('rep-go'), [f, t] = repRange(), name = $('rep-name').value.trim().slice(0, 80), to = $('rep-for').value.trim().slice(0, 80), g = Report.gather(months, f, t);
+  if (!g.per.length) return $('rep-err').textContent = 'There are no bank payments in those months.';
+  $('rep-err').textContent = ''; b.disabled = true; b.textContent = 'Making your PDF…';
+  try {
+    const lib = await getMaker(), p = $('rep-pot').checked && pot();
+    const r = Report.build(lib, g, {name, to, today: today(), rows: $('rep-rows').checked, pot: p || null, potStart: set.pot, owes: $('rep-owe').checked ? oweNow().map(x => ({n: x.n, due: x.due, lent: lent(x), left: owed(x)})) : null});
+    if (['live', 'local'].includes(mode) && (name !== (set.rep?.name || '') || to !== (set.rep?.to || ''))) saveSet({rep: {name, to}}).catch(() => {});
+    await saveFile(r.blob, r.file); $('d-rep').close(); toast('Your PDF is ready. Check your downloads.');
+  } catch (e) { $('rep-err').textContent = e?.message === 'library' ? 'The PDF maker didn’t load. Check your connection and try again.' : e?.code === 'declined' ? 'The PDF wasn’t saved.' : e?.code === 'rate_limited' ? 'Wait a moment, then try again.' : /unavailable|not_granted|disabled/.test(e?.code) ? 'This view can’t save files. Open the app in a browser and try again.' : 'The PDF couldn’t be made. Try again.'; }
+  b.disabled = false; b.textContent = 'Make PDF';
+}
+
 async function readPdf(f, password) {
   const L = await getPdf(), task = L.getDocument({data: new Uint8Array(await f.file.arrayBuffer()), password, isEvalSupported: false, verbosity: 0});
   const pdf = await task.promise, items = [];
@@ -521,6 +555,7 @@ const act = {
   pot: () => { $('pot-amount').value = set.pot ? set.pot.amt / 100 : ''; $('pot-date').value = set.pot?.date || today(); $('pot-weekly').value = set.weekly / 100; $('pot-err').textContent = ''; $('pot-clear').hidden = !set.pot; $('d-pot').showModal(); },
   clearpot: () => ready() && attempt(async () => { await saveSet({pot: null}); $('d-pot').close(); }),
   add: () => $('d-new').showModal(),
+  report: () => openReport(),
   back: () => { location.hash = from; },
   byhand: () => { if (view()[0] === 'c' && calDay) $('add-date').value = calDay; else if (!$('add-date').value) { const m = openMonth(); $('add-date').value = m && m !== today().slice(0, 7) ? `${m}-${p2(days(m))}` : today(); } addCats(); $('add-err').textContent = ''; $('d-add').showModal(); },
   story: () => openStory(),
@@ -643,6 +678,8 @@ $('detail').addEventListener('touchend', e => { if (sx == null) return; const dx
 addEventListener('hashchange', () => { filter = goFilter === 'all' ? null : goFilter; if (goFilter) tab = 'tx'; goFilter = null; if (/^[mc]-/.test(view()) && months[view().slice(2)]) homeYm = view().slice(2); render(); });
 $('st-run').addEventListener('scroll', () => { const r = $('st-run'), i = Math.round(r.scrollLeft / r.clientWidth); if (i !== storyAt && r.clientWidth) { storyAt = i; storyMark(); if (i === r.children.length - 1 && !oweNow().length) party($('d-story')); } }, {passive: true});
 $('d-story').addEventListener('keydown', e => { if (e.key === 'ArrowRight') storyGo(storyAt + 1); else if (e.key === 'ArrowLeft') storyGo(storyAt - 1); });
+$('f-rep').addEventListener('submit', e => { e.preventDefault(); makeReport(); });
+for (const k of ['rep-from', 'rep-to']) $(k).addEventListener('change', repNote);
 function toMonth(base, ym) { homeYm = ym; if (base === 'home') render(); else location.hash = `${base}-${ym}`; }
 document.addEventListener('change', e => { if (e.target.dataset.month) toMonth(e.target.dataset.month, e.target.value); });
 

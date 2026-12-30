@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Crying wallet</title>
-<meta name="claude:search" content="A monthly spending tracker, or budget app, for Malaysian bank statements. Upload a PDF statement and it splits cash in and cash out, sorts each transaction by receiver name, and lets you fix the category or make your own. A calendar shows cash in and out day by day, trends compare months, places and subscriptions, and a planner has category budgets, savings goals and a 24-hour wait list. An I owe page tracks debts: who you borrowed money from, how much is left, when to pay and what you have paid back. It tracks how much scholarship allowance is left. Every page opens with one main number, and a pink cartoon wallet cries as the money left to spend runs down.">
+<meta name="claude:search" content="A monthly spending tracker, or budget app, for Malaysian bank statements. Upload a PDF statement and it splits cash in and cash out, sorts each transaction by receiver name, and lets you fix the category or make your own. A calendar shows cash in and out day by day, trends compare months, places and subscriptions, and a planner has category budgets, savings goals and a 24-hour wait list. An I owe page tracks debts: who you borrowed money from, how much is left, when to pay and what you have paid back. A formal A4 PDF report can be exported to show an employer, sponsor or company. It tracks how much scholarship allowance is left. Every page opens with one main number, and a pink cartoon wallet cries as the money left to spend runs down.">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#141d4d">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gabarito:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=5"></head>
+<link rel="stylesheet" href="style.css?v=6"></head>
 <body data-view="home">
 <main class="app"><section class="pane" id="home" aria-label="Home"></section><section class="pane" id="detail" aria-label="Details"></section></main>
 <nav id="nav" aria-label="Main"></nav>
@@ -55,6 +55,15 @@
 <div class="two" style="margin-top:16px"><label class="f"><span>Name</span><input id="per-name" maxlength="40" autocomplete="off" required></label><label class="f"><span>Pay by</span><input id="per-due" type="date"></label></div>
 <p class="err" id="per-err" role="alert"></p><div class="acts"><button class="dark">Save</button><button type="button" class="txt del" data-act="delper">Delete</button></div></form></dialog>
 
+<dialog id="d-rep" aria-labelledby="h-rep"><form class="in" id="f-rep"><div class="bar"><h2 id="h-rep">PDF report</h2><button type="button" class="round" data-act="close" aria-label="Close">✕</button></div>
+<div class="two"><label class="f"><span>From</span><select id="rep-from"></select></label><label class="f"><span>To</span><select id="rep-to"></select></label></div>
+<label class="f"><span>Your full name</span><input id="rep-name" maxlength="80" autocomplete="name"></label>
+<label class="f"><span>Who is it for? (optional)</span><input id="rep-for" maxlength="80" autocomplete="off" placeholder="Company name"></label>
+<label class="chk"><input type="checkbox" id="rep-rows"><span>List every transaction</span></label>
+<label class="chk" id="rep-pot-f"><input type="checkbox" id="rep-pot"><span>Scholarship balance</span></label>
+<label class="chk" id="rep-owe-f"><input type="checkbox" id="rep-owe"><span>Money I owe, with names</span></label>
+<p class="mono" id="rep-note"></p><p class="err" id="rep-err" role="alert"></p><div class="acts"><button class="dark" id="rep-go">Make PDF</button></div></form></dialog>
+
 <dialog id="d-set" aria-labelledby="h-set"><form class="in" id="f-set"><div class="bar"><h2 id="h-set">Settings</h2><button type="button" class="round" data-act="close" aria-label="Close">✕</button></div>
 <label class="f"><span>Weekly spending limit (RM)</span><input id="set-weekly" inputmode="decimal" autocomplete="off"></label>
 <label class="f"><span>Mom’s name on bank statements</span><input id="set-mom" autocomplete="off"></label>
@@ -73,6 +82,6 @@
 <div class="rmv" id="cat-gone"><label class="f"><span id="cat-to-t"></span><select id="cat-to"></select></label><button type="button" class="pill" data-act="dropcat">Remove category</button></div></form></dialog>
 
 <div class="toast" id="toast" role="status" hidden></div>
-<script src="wallet.js?v=5"></script><script src="icons.js?v=5"></script><script src="categories.js?v=5"></script><script src="parser.js?v=5"></script><script src="store.js?v=5"></script><script src="app.js?v=5"></script>
+<script src="wallet.js?v=6"></script><script src="icons.js?v=6"></script><script src="categories.js?v=6"></script><script src="parser.js?v=6"></script><script src="store.js?v=6"></script><script src="report.js?v=6"></script><script src="app.js?v=6"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body></html>

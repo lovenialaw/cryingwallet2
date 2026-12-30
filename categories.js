@@ -29,7 +29,7 @@ const Cats = (() => {
   }
   // which category a payment shows under; empty when the id means nothing
   function live(id) { for (let n = 0; id && n < 30; n++) { if (Object.hasOwn(CAT, id)) return id; const c = every.find(x => x.id === id); if (!c) return ''; id = c.to || 'unknown'; } return id ? 'unknown' : ''; }
-  return {apply, live, fixed: id => FIXED.has(id), get removed() { return every.filter(c => c.off); }};
+  return {apply, live, original: id => BASE.find(c => c.id === id)?.name, fixed: id => FIXED.has(id), get removed() { return every.filter(c => c.off); }};
 })();
 
 const Sorter = (() => {
