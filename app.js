@@ -17,7 +17,7 @@ const DEFAULTS = {weekly: 25000, mom: '', sponsor: '', own: '', rules: [], pot: 
 const SAVED_FAIL = 'That didn’t save. Check your connection and try again.';
 
 let set = DEFAULTS, months = {}, mode = 'loading', filter = null, batch = [], editing = null, calDay = null, tab = 'tx', weeks = new Set(), allCats = false, stale = new Set();
-let goals = [], wish = [], owes = [], trCat = '', trMonth = '', plSign = -1, plOpen = '', plFind = '', cut = new Set(), homeYm = '', goFilter = null, from = 'more';
+let goals = [], wish = [], owes = [], trCat = '', trMonth = '', plSign = -1, plOpen = '', plFind = '', cut = new Set(), homeYm = '', goFilter = null, from = '';
 
 // ---------- data ----------
 function load(docs, m) {
@@ -126,7 +126,7 @@ function home() {
   if (mode === 'loading') return `<div class="scene">${sea(430, `<div class="pw" style="top:236px">${Pet.float('side', 0)}</div>`)}<p class="say0">Opening up…</p></div>`;
   if (!now) return `<div class="scene empty0"><div class="bar"><img class="logo" src="logo.svg" alt=""><h1 class="ft">Crying wallet</h1></div><p class="say0">Feed me a statement.<br>I’ll tell you where it all went.</p>${status()}
   ${sea(430, `<button class="pw" data-act="wob" aria-label="Poke the wallet" style="top:236px">${Pet.float('sob', 0)}</button>`)}
-  <div class="deep"><button class="big1" data-act="upload">Upload statement</button></div></div>`;
+  <div class="deep"><button class="big1" data-act="upload">Upload statement</button><div class="pair"><button class="tick" data-go="scholarship">Scholarship</button><button class="tick" data-go="plan-owe">Money I owe</button></div></div></div>`;
   const s = totals(now), left = s.limit - s.net, part = s.net / s.limit, over = left < 0, unk = s.unknown, cats = s.top.slice(0, 4), debt = oweNow()[0];
   const todo = (unk ? line('unknown', `Sort ${unk} unknown payment${unk === 1 ? '' : 's'}`, '', '', 'data-act="sort"') : '') + (l[0] < step(today().slice(0, 7), -1) ? line('income', 'Upload a newer statement', `Your last one is ${mName(l[0])}`, '', 'data-act="upload"') : '');
   return `<div class="sheet">${top('home', monthBar(now, 'home'), {q: over ? 'Over your limit by' : 'Left to spend', n: rm(Math.abs(left)), pet: `<button class="poke" data-act="story" aria-label="Open your ${MONTHS[+now.slice(5) - 1]} story">${Pet.float(over || part > .85 ? 'sob' : feel(part), s.in > s.out ? 2 : s.in ? 1 : 0, over)}</button>`},
@@ -315,13 +315,11 @@ function party(where = document.body) {
 
 // ---------- more ----------
 function more() {
-  const p = pot(), go = (pic, t, sub, h, v) => line(pic, t, sub, v, `data-go="${h}"`), wait = wish.filter(w => w.st === 'wait').length;
+  const go = (pic, t, sub, h, v) => line(pic, t, sub, v, `data-go="${h}"`), wait = wish.filter(w => w.st === 'wait').length;
   return top('more', '<div class="bar"><h1 class="mid ttl">More</h1></div>')
-    + card('Keep track', go('scholar', 'Scholarship', '', 'scholarship', p ? rm(p.left) : '') + go('people', 'Money I owe', '', 'plan-owe', owes.length ? rm(oweAll()) : ''))
     + card('Plan ahead', go('fees', 'Budgets', 'Set a limit for each category', 'plan-budgets') + go('plan', 'Savings goals', 'Save up for something', 'plan-goals') + go('shopping', 'Wait before buying', 'Give yourself 24 hours to decide', 'plan-wait', wait ? `${wait} waiting` : ''))
     + card('Look back', go('trends', 'Compare months', '', 'trends-months') + go('stores', 'Top places', 'Who you pay and who pays you', 'trends-places') + go('subs', 'Subscriptions', '', 'trends-subs'))
-    + card('Share', line('exam', 'PDF report', 'A formal report to show someone', '', 'data-act="report"'))
-    + card('App', line('income', 'Upload statement', '', '', 'data-act="upload"') + line('star', 'Categories', '', '', 'data-act="cats2"') + line('own', 'Settings', '', '', 'data-act="settings"'))
+    + card('App', line('exam', 'PDF report', 'A formal report to show someone', '', 'data-act="report"') + line('star', 'Categories', '', '', 'data-act="cats2"') + line('own', 'Settings', '', '', 'data-act="settings"'))
     + (mode === 'local' ? '<p class="note">Your data is saved only in this browser.</p>' : '') + '<div class="brand ft"><img class="logo" src="logo.svg" alt="">Crying wallet</div>';
 }
 
@@ -376,6 +374,7 @@ function calendar(ym) {
 }
 
 const view = () => { const v = location.hash.slice(1); return v === 'scholarship' || v === 'more' || /^(trends-(months|places|subs)|plan-(owe|budgets|goals|wait))$/.test(v) || /^[mc]-\d{4}-(0[1-9]|1[0-2])$/.test(v) ? v : 'home'; };
+const onHome = v => v === 'scholarship' || v === 'plan-owe'; // these two open from Home, the rest from More
 const isTool = v => /^(scholarship|trends|plan)/.test(v);
 let lastView = null;
 // on a computer the phone frame scrolls, on a phone the page does
@@ -394,7 +393,7 @@ function render() {
   if (before === d) { for (const [id, val] of typed) if ($(id) && !$(id).dataset.bud) $(id).value = val; if (at && document.activeElement?.id !== at && $('detail').contains($(at))) $(at).focus({preventScroll: true}); if ($('verdict')) $('verdict').innerHTML = verdict(money($('want-price').value)); }
   if (lastView !== null && lastView !== v) toTop();
   lastView = v;
-  const on = v === 'home' ? 'home' : v[0] === 'c' ? 'cal' : /^m-/.test(v) ? 'pay' : 'more', at0 = /^[mc]-/.test(v) ? v.slice(2) : shown() || today().slice(0, 7);
+  const on = v === 'home' || onHome(v) ? 'home' : v[0] === 'c' ? 'cal' : /^m-/.test(v) ? 'pay' : 'more', at0 = /^[mc]-/.test(v) ? v.slice(2) : shown() || today().slice(0, 7);
   const tabs = [['home', 'data-go="home"', 'Home'], ['pay', `data-go="m-${at0}" data-list="1"`, 'Payments'], ['cal', `data-go="c-${at0}"`, 'Calendar'], ['more', 'data-go="more"', 'More']].map(([k, go, t]) => `<button ${go} ${on === k ? 'aria-current="page"' : ''}>${ico(k)}${t}</button>`);
   tabs.splice(2, 0, `<button data-act="add"><span class="addi">${ico('add')}</span>Add</button>`);
   $('nav').innerHTML = tabs.join('');
@@ -556,7 +555,7 @@ const act = {
   clearpot: () => ready() && attempt(async () => { await saveSet({pot: null}); $('d-pot').close(); }),
   add: () => $('d-new').showModal(),
   report: () => openReport(),
-  back: () => { location.hash = from; },
+  back: () => { location.hash = from || (onHome(view()) ? 'home' : 'more'); },
   byhand: () => { if (view()[0] === 'c' && calDay) $('add-date').value = calDay; else if (!$('add-date').value) { const m = openMonth(); $('add-date').value = m && m !== today().slice(0, 7) ? `${m}-${p2(days(m))}` : today(); } addCats(); $('add-err').textContent = ''; $('d-add').showModal(); },
   story: () => openStory(),
   stprev: () => storyGo(storyAt - 1),

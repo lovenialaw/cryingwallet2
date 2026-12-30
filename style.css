@@ -101,3 +101,4 @@ dialog>.in{padding:18px 18px 26px}dialog .bar{margin-bottom:14px}dialog h2{font-
 @media(min-width:600px){#d-story{width:414px;height:calc(var(--h) - 10px);margin:auto;border-radius:41px}}
 #f-rep .chk{margin:0 0 4px}#rep-note:not(:empty){margin:8px 0 12px}
 .logo{width:54px;height:54px;display:block;flex:none}.scene .bar{gap:12px}.scene .logo{border:var(--bd);border-radius:16px}.brand{display:flex;align-items:center;justify-content:center;gap:12px;font-size:22px;padding:14px 0 6px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.pair .tick{text-align:center;font-size:17px;background:#fff;padding:9px 6px}
