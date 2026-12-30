@@ -9,7 +9,7 @@ A monthly spending tracker for Malaysian bank statements, starring a wallet that
 ## What it does
 
 - Reads PDF bank statements in the browser and splits cash in and cash out. The statement is not uploaded anywhere.
-- Sorts each transaction into a category by receiver name. Anything unclear is marked Unknown, and every category can be changed.
+- Sorts each transaction into a category by receiver name. Anything unclear is marked Unknown, and you can add, rename and remove categories.
 - Home shows tears rising towards the monthly spending limit.
 - The calendar shows each day as a teardrop that fills with spending.
 - Trends compares months, places and subscriptions.

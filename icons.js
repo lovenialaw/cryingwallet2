@@ -2,6 +2,18 @@
 const G = {y:'#ffd43b',r:'#ff7d78',g:'#6fe06a',b:'#86b8ff',n:'#ff9659',k:'#1c1c1e',w:'#e6e6ea',p:'#ffa3e6',t:'#7fe3da',v:'#c48bff'}; // flat, to match the characters
 const F = k => `fill="${G[k]}"`;
 const ART = {
+  gift: `<rect x="7" y="20" width="34" height="22" rx="4" ${F('r')}/><rect x="5" y="14" width="38" height="9" rx="3" ${F('p')}/><path d="M24 14v28" stroke="#ffd43b" stroke-width="6"/><path d="M24 14C14 14 13 5 18 5s6 9 6 9 1-9 6-9 4 9-6 9z" fill="none" stroke="#ffd43b" stroke-width="3.500"/>`,
+  plane: `<path d="M22 5c4 0 5 5 5 9l16 11v5l-16-5v10l5 4v4l-10-3-10 3v-4l5-4V25L1 30v-5l16-11c0-4 1-9 5-9z" transform="translate(2 0)" ${F('b')}/>`,
+  shirt: `<path d="M16 6L4 14l5 9 5-3v22h20V20l5 3 5-9-12-8c-2 5-14 5-16 0z" ${F('t')}/>`,
+  book: `<path d="M24 12C18 7 10 7 4 9v29c6-2 14-2 20 3z" ${F('v')}/><path d="M24 12c6-5 14-5 20-3v29c-6-2-14-2-20 3z" ${F('b')}/>`,
+  game: `<rect x="4" y="14" width="40" height="24" rx="12" ${F('v')}/><path d="M15 21v10M10 26h10" stroke="#1c1c1e" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="29" r="3" ${F('y')}/><circle cx="37" cy="22" r="3" ${F('r')}/>`,
+  paw: `<ellipse cx="24" cy="32" rx="11" ry="9" ${F('n')}/><ellipse cx="9" cy="22" rx="4.500" ry="6" ${F('n')}/><ellipse cx="18" cy="12" rx="4.500" ry="6" ${F('n')}/><ellipse cx="30" cy="12" rx="4.500" ry="6" ${F('n')}/><ellipse cx="39" cy="22" rx="4.500" ry="6" ${F('n')}/>`,
+  washer: `<rect x="7" y="5" width="34" height="38" rx="5" ${F('w')}/><circle cx="24" cy="28" r="11" ${F('b')}/><path d="M14 28q5-5 10 0t10 0" stroke="#fff" stroke-width="3.500" fill="none"/><circle cx="14" cy="11" r="2.500" ${F('r')}/>`,
+  bus: `<rect x="6" y="7" width="36" height="31" rx="6" ${F('r')}/><rect x="10" y="13" width="28" height="12" rx="2" fill="#fff"/><circle cx="14" cy="31" r="2.500" ${F('y')}/><circle cx="34" cy="31" r="2.500" ${F('y')}/><path d="M13 38v5M35 38v5" stroke="#1c1c1e" stroke-width="5" stroke-linecap="round"/>`,
+  music: `<path d="M17 35V10l22-4v25" fill="none" stroke="#1c1c1e" stroke-width="4"/><ellipse cx="12" cy="36" rx="7" ry="6" ${F('p')}/><ellipse cx="34" cy="32" rx="7" ry="6" ${F('p')}/>`,
+  ball: `<circle cx="24" cy="24" r="19" ${F('n')}/><path d="M24 5v38M5 24h38M11 10q11 14 0 28M37 10q-11 14 0 28" fill="none" stroke="#1c1c1e" stroke-width="2.500"/>`,
+  flower: `<path d="M24 24v20" stroke="#6fe06a" stroke-width="4.500"/>${[0, 72, 144, 216, 288].map(r => `<circle cx="24" cy="11" r="7.500" ${F('p')} transform="rotate(${r} 24 20)"/>`).join('')}<circle cx="24" cy="20" r="6" ${F('y')}/>`,
+  star: `<path d="M24 4l6 13 14 1.500-10.500 9.500L36.500 42 24 35l-12.500 7 3-14L4 18.500 18 17z" ${F('y')}/>`,
   food: `<path d="M13 16h22l-3 25a3 3 0 0 1-3 3H19a3 3 0 0 1-3-3z" ${F('y')}/><path d="M14.200 25h19.600l-1.300 11H15.500z" ${F('n')}/><rect x="10" y="10" width="28" height="7" rx="3" ${F('n')}/><rect x="15" y="5" width="18" height="6" rx="2.500" fill="#1c1c1e"/>`,
   groceries: `<path d="M9 19h30l-4 21a4 4 0 0 1-4 3H17a4 4 0 0 1-4-3z" ${F('y')}/><path d="M16 26v11M24 26v11M32 26v11" stroke="#1c1c1e" stroke-width="2.500" stroke-linecap="round"/><circle cx="18" cy="13" r="7" ${F('r')}/><path d="M27 18c-2-8 3-13 11-13 1 8-3 13-11 13z" ${F('g')}/>`,
   shopping: `<path d="M9 16h30l2 25a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3z" ${F('r')}/><path d="M16 22v-8a8 8 0 0 1 16 0v8" fill="none" stroke="#1c1c1e" stroke-width="3" stroke-linecap="round"/><path d="M17 31c4 5 10 5 14 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
@@ -30,4 +42,5 @@ const ART = {
   plan: `<circle cx="24" cy="24" r="19" ${F('r')}/><circle cx="24" cy="24" r="12.500" fill="#fff"/><circle cx="24" cy="24" r="6.500" ${F('r')}/><path d="M24 24L41 7M36 5v7h7" stroke="#2a2a2e" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
   unknown: `<circle cx="24" cy="24" r="17" fill="none" stroke="#a4a4aa" stroke-width="2.500" stroke-dasharray="5 4.500"/><path d="M19 20a5 5 0 1 1 7.500 4.300c-1.700 1-2.500 1.900-2.500 3.700" fill="none" stroke="#77777d" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="33" r="2" fill="#77777d"/>`,
 };
-const icon = (id, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 48 48" aria-hidden="true">${ART[id] || ART.unknown}</svg>`;
+const PICK = ['star', 'gift', 'shirt', 'book', 'paw', 'game', 'music', 'ball', 'plane', 'bus', 'home', 'washer', 'flower', 'food', 'groceries', 'shopping', 'stores', 'transport', 'exam', 'bills', 'health', 'subs', 'fun', 'people', 'cash', 'fees', 'other', 'plan', 'calendar', 'income']; // to choose from for a category
+const icon = (id, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 48 48" aria-hidden="true">${ART[CAT[id]?.art] || ART[id] || ART.unknown}</svg>`;

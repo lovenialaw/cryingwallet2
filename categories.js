@@ -9,6 +9,29 @@ const CATS = [
 ].map(([id, name, kind]) => ({id, name, kind}));
 const CAT = Object.fromEntries(CATS.map(c => [c.id, c]));
 
+// The person's own changes to the list, kept in settings as [{id, name, art, kind, off, to}].
+// An entry with a built-in id renames it. `off` hides a category and `to` says where its payments show instead,
+// so nothing saved on a payment is ever rewritten and a removed category can come back.
+const Cats = (() => {
+  const BASE = CATS.map((c, i) => ({...c, raw: c.name, art: c.id, i}));
+  // the app counts these ones specially, so they can be renamed but not removed
+  const FIXED = new Set(['tng', 'tomom', 'own', 'scholar', 'frommom', 'refund', 'income', 'unknown']);
+  const safe = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const mix = id => [...id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
+  let every = BASE;
+  function apply(edits = []) {
+    const by = new Map(edits.map(e => [e.id, e]));
+    every = [...BASE.map(c => ({...c})), ...edits.filter(e => !BASE.some(b => b.id === e.id)).map(e => ({id: e.id, raw: e.name || 'My category', kind: e.kind === 'in' ? 'in' : 'spend', art: e.art, i: mix(e.id), mine: true}))];
+    for (const c of every) { const e = by.get(c.id) || {}; if (e.name) c.raw = e.name; if (e.art) c.art = e.art; c.off = !!e.off && !FIXED.has(c.id); c.to = e.to; c.name = safe(c.raw); }
+    const live = every.filter(c => !c.off), own = live.filter(c => c.mine), last = live.findIndex(c => c.id === 'other' || c.kind === 'move');
+    CATS.length = 0; CATS.push(...live.slice(0, last).filter(c => !c.mine), ...own.filter(c => c.kind === 'spend'), ...live.slice(last).filter(c => !c.mine && c.id !== 'unknown'), ...own.filter(c => c.kind === 'in'), live.find(c => c.id === 'unknown'));
+    for (const k in CAT) delete CAT[k]; for (const c of CATS) CAT[c.id] = c;
+  }
+  // which category a payment shows under; empty when the id means nothing
+  function live(id) { for (let n = 0; id && n < 30; n++) { if (Object.hasOwn(CAT, id)) return id; const c = every.find(x => x.id === id); if (!c) return ''; id = c.to || 'unknown'; } return id ? 'unknown' : ''; }
+  return {apply, live, fixed: id => FIXED.has(id), get removed() { return every.filter(c => c.off); }};
+})();
+
 const Sorter = (() => {
   // First match wins, so the specific names come before the general words.
   const OUT = [

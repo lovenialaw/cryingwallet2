@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Crying wallet</title>
-<meta name="claude:search" content="A monthly spending tracker, or budget app, for Malaysian bank statements. Upload a PDF statement and it splits cash in and cash out, sorts each transaction by receiver name, and lets you fix the category. A calendar shows cash in and out day by day, trends compare months, places and subscriptions, and a planner has category budgets, savings goals and a 24-hour wait list. It tracks how much scholarship allowance is left. A pink cartoon wallet cries as money is spent: tears rise on the home screen towards the spending limit, calendar days are teardrops, categories are cards tucked in the wallet and the scholarship is a sheet of weekly tickets.">
+<meta name="claude:search" content="A monthly spending tracker, or budget app, for Malaysian bank statements. Upload a PDF statement and it splits cash in and cash out, sorts each transaction by receiver name, and lets you fix the category or make your own. A calendar shows cash in and out day by day, trends compare months, places and subscriptions, and a planner has category budgets, savings goals and a 24-hour wait list. It tracks how much scholarship allowance is left. A pink cartoon wallet cries as money is spent: tears rise on the home screen towards the spending limit, calendar days are teardrops, categories are cards tucked in the wallet and the scholarship is a sheet of weekly tickets.">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#141d4d">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Gabarito:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="style.css"></head>
+<link rel="stylesheet" href="style.css?v=2"></head>
 <body data-view="home">
 <main class="app"><section class="pane" id="home" aria-label="Home"></section><section class="pane" id="detail" aria-label="Details"></section></main>
 <nav id="nav" aria-label="Main"></nav>
@@ -38,9 +38,19 @@
 <label class="f"><span>Mom’s name on bank statements</span><input id="set-mom" autocomplete="off"></label>
 <label class="f"><span>Scholarship payer on bank statements</span><input id="set-sponsor" placeholder="Separate names with commas" autocomplete="off"></label>
 <label class="f"><span>Your own other accounts</span><input id="set-own" autocomplete="off"></label>
-<p class="err" id="set-err" role="alert"></p><div class="acts"><button class="dark">Save</button></div></form></dialog>
+<p class="err" id="set-err" role="alert"></p><div class="acts"><button class="dark">Save</button><button type="button" class="txt edc" data-act="cats2">Edit categories</button></div></form></dialog>
+
+<dialog id="d-cats" aria-labelledby="h-cats"><div class="in"><div class="bar"><h2 id="h-cats">Categories</h2><button class="round" data-act="close" aria-label="Close">✕</button></div>
+<div class="acts"><button class="dark" data-act="newcat2">New category</button></div><div id="cats-in"></div></div></dialog>
+
+<dialog id="d-cat" aria-labelledby="h-cat"><form class="in" id="f-cat"><div class="bar"><h2 id="h-cat">New category</h2><button type="button" class="round" data-act="close" aria-label="Close">✕</button></div>
+<label class="f"><span>Name</span><input id="cat-name" maxlength="28" autocomplete="off" required></label>
+<label class="f" id="cat-kind-f"><span>For</span><select id="cat-kind"><option value="spend">Cash out</option><option value="in">Cash in</option></select></label>
+<div class="f"><span id="cat-arts-t">Icon</span><div class="arts" id="cat-arts" role="group" aria-labelledby="cat-arts-t"></div></div>
+<p class="err" id="cat-err" role="alert"></p><div class="acts"><button class="dark">Save</button></div>
+<div class="gone" id="cat-gone"><label class="f"><span id="cat-to-t"></span><select id="cat-to"></select></label><button type="button" class="pill" data-act="dropcat">Remove category</button></div></form></dialog>
 
 <div class="toast" id="toast" role="status" hidden></div>
-<script src="wallet.js"></script><script src="icons.js"></script><script src="categories.js"></script><script src="parser.js"></script><script src="store.js"></script><script src="app.js"></script>
+<script src="wallet.js?v=2"></script><script src="icons.js?v=2"></script><script src="categories.js?v=2"></script><script src="parser.js?v=2"></script><script src="store.js?v=2"></script><script src="app.js?v=2"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body></html>

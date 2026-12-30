@@ -13,7 +13,7 @@ const mName = ym => `${MONTHS[+ym.slice(5) - 1]} ${ym.slice(0, 4)}`;
 const dName = d => `${+d.slice(8)} ${MONTHS[+d.slice(5, 7) - 1].slice(0, 3)}`;
 const days = ym => new Date(+ym.slice(0, 4), +ym.slice(5), 0).getDate();
 
-const DEFAULTS = {weekly: 25000, mom: '', sponsor: '', own: '', rules: [], pot: null, budgets: {}};
+const DEFAULTS = {weekly: 25000, mom: '', sponsor: '', own: '', rules: [], pot: null, budgets: {}, cats: []};
 const SAVED_FAIL = 'That didn’t save. Check your connection and try again.';
 
 let set = DEFAULTS, months = {}, mode = 'loading', filter = null, batch = [], editing = null, calDay = null, tab = 'sum', weeks = new Set(), allCats = false, stale = new Set();
@@ -23,6 +23,7 @@ let goals = [], wish = [], trCat = '', trMonth = '', plSign = -1, plOpen = '', p
 function load(docs, m) {
   mode = m;
   set = {...DEFAULTS, ...(docs.settings || {})};
+  Cats.apply(set.cats);
   const rows = Object.entries(docs).filter(([k]) => /^m-\d{4}-\d\d$/.test(k)).flatMap(([, d]) => d.rows || []);
   stale = new Set(Object.entries(docs).filter(([k, d]) => /^m-/.test(k) && d.v !== 2 && d.rows?.some(t => t.r)).map(([k]) => k.slice(2)));
   // whoever sends the weekly allowance is Mom, so transfers to that name are recognised too
@@ -32,12 +33,15 @@ function load(docs, m) {
   months = {};
   for (const t of rows) {
     const key = t.r ? Sorter.key(t.r, t.a) : '';
-    const x = {...t, key, cat: CAT[t.c] ? t.c : CAT[rules.get(key)] ? rules.get(key) : t.r ? Sorter.guess(t.r, t.a, known) : 'unknown', name: t.n || (t.r && (Sorter.payee(t.r) || Sorter.label(t.r))) || 'Added by hand'};
+    const x = {...t, key, cat: Cats.live(t.c) || Cats.live(rules.get(key)) || (t.r ? Cats.live(Sorter.guess(t.r, t.a, known)) : 'unknown'), name: t.n || (t.r && (Sorter.payee(t.r) || Sorter.label(t.r))) || 'Added by hand'};
     (months[t.d.slice(0, 7)] ||= []).push(x);
   }
   for (const k in months) months[k] = months[k].sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0).reverse();
   goals = docs.goals?.list || []; wish = docs.wish?.list || [];
-  render();
+  if (!CAT[trCat]) trCat = '';
+  render(); addCats();
+  if ($('d-cats').open) catList();
+  if ($('d-tx').open && editing) { if (!CAT[editing.cat]) editing.cat = find(editing.id)?.cat || 'unknown'; $('tx-chips').innerHTML = chips(); }
 }
 const list = () => Object.keys(months).sort().reverse();
 const all = () => list().slice().reverse().flatMap(k => months[k].slice().reverse());
@@ -135,7 +139,7 @@ function month(ym) {
 
 // every category keeps its own card colour, wherever it appears
 const TINTS = ['#ff9d3c', '#19bfae', '#8fc4ff', '#ffcf33', '#b79bff', '#9fe07a', '#ff9d86', '#e8ecff', '#dbe84a', '#6fe0ea', '#ffc09c'];
-const tint = k => TINTS[CATS.findIndex(c => c.id === k) % TINTS.length];
+const tint = k => TINTS[CAT[k].i % TINTS.length];
 function summary(ym, s) {
   const unk = months[ym].filter(t => t.cat === 'unknown'), some = allCats ? s.top : s.top.slice(0, 5);
   const why = [s.refunds && `${rm(s.refunds)} refunded`, s.back && `${rm(s.back)} back from TNG`, s.mom && `${rm(s.mom)} sent to Mom`, s.own && `${rm(s.own)} to own accounts`].filter(Boolean);
@@ -338,14 +342,15 @@ function render() {
 const openMonth = () => /^[mc]-/.test($('detail').dataset.v) ? $('detail').dataset.v.slice(2) : '';
 
 // ---------- one transaction ----------
+const fits = up => CATS.filter(c => c.kind === 'any' || (up ? c.kind === 'in' || ['own', 'tng'].includes(c.id) : c.kind !== 'in'));
+const chips = () => fits(editing.up).map(c => `<button class="chip" data-chip="${c.id}" aria-pressed="${c.id === editing.cat}">${icon(c.id)}${c.name}</button>`).join('') + '<button class="chip newc" data-act="newcat"><b aria-hidden="true">+</b>New category</button>';
 function openTx(t, queue) {
-  editing = {id: t.id, cat: t.cat, queue};
+  editing = {id: t.id, cat: t.cat, up: t.a > 0, queue};
   const same = t.key ? all().filter(x => x.key === t.key).length : 0;
-  const cats = CATS.filter(c => c.kind === 'any' || (t.a > 0 ? c.kind === 'in' || ['own', 'tng'].includes(c.id) : c.kind !== 'in'));
   $('tx-in').innerHTML = `<div class="bar"><h2>${queue ? `${queue.length} to sort` : 'Transaction'}</h2><button class="round" data-act="close" aria-label="Close">✕</button></div>
   <div class="sum">${icon(t.cat)}<div><b>${esc(t.name)}</b><span class="mono">${dName(t.d)} ${t.d.slice(0, 4)}</span></div><span class="a ${t.a > 0 ? 'pos' : 'neg'}">${t.a > 0 ? '+' : '−'}RM ${num(t.a)}</span></div>
   ${t.r && t.cat === 'unknown' ? `<p class="raw">${esc(t.r.replace(/ \| /g, ' '))}</p>` : ''}
-  <div class="chips">${cats.map(c => `<button class="chip" data-chip="${c.id}" aria-pressed="${c.id === t.cat}">${icon(c.id)}${c.name}</button>`).join('')}</div>
+  <div class="chips" id="tx-chips">${chips()}</div><button class="txt edc" data-act="cats2">Edit categories</button>
   ${t.key ? `<label class="chk"><input type="checkbox" id="tx-all" checked><span>Use for every “${esc(Sorter.payee(t.r))}”${same > 1 ? ` (${same})` : ''}</span></label>` : ''}
   <label class="f"><span>Name</span><input id="tx-name" maxlength="48" autocomplete="off" value="${esc(t.n || '')}" placeholder="${esc(t.name)}"></label>
   <div class="acts"><button class="dark" data-act="savetx">${queue ? 'Save and next' : 'Save'}</button>${queue ? '<button class="txt" data-act="skip">Skip</button>' : '<button class="txt del" data-act="deltx">Delete</button>'}</div>`;
@@ -367,6 +372,23 @@ async function saveTx() {
   }
   if ((moved && !every) || n !== (t.n || '')) await saveRow(t, r => { if (moved && !every) r.c = cat; if (n) r.n = n; else delete r.n; return r; });
   if (queue) nextTx(); else { $('d-tx').close(); toast('Saved.'); }
+}
+
+// ---------- your own categories ----------
+let catEdit = null;
+const count = id => all().filter(t => t.cat === id).length;
+const saveCat = (id, part) => saveSet(s => { const l = s.cats || [], old = l.find(c => c.id === id); return {cats: old ? l.map(c => c.id === id ? {...c, ...part} : c) : [...l, {id, ...part}]}; });
+function catList() {
+  const row = c => `<button class="catr" data-cedit="${c.id}">${icon(c.id)}<span>${c.name}</span>${chev}</button>`, group = (t, l) => `<h3 class="ft">${t}</h3>${l.map(row).join('')}`, gone = Cats.removed;
+  $('cats-in').innerHTML = group('Cash out', CATS.filter(c => ['spend', 'move'].includes(c.kind))) + group('Cash in', CATS.filter(c => c.kind === 'in')) + (gone.length ? `<h3 class="ft">Removed</h3>${gone.map(c => `<div class="catr"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true">${ART[c.art] || ART.unknown}</svg><span>${c.name}</span><button class="txt" data-cback="${c.id}">Bring back</button></div>`).join('')}` : '');
+}
+const artGrid = () => { $('cat-arts').innerHTML = [...new Set([catEdit.art, ...PICK])].map(k => `<button type="button" class="artb" data-art="${k}" aria-label="${k} icon" aria-pressed="${k === catEdit.art}"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true">${ART[k] || ART.unknown}</svg></button>`).join(''); };
+function openCat(id, up) {
+  const c = CAT[id]; catEdit = {id: c?.id || null, art: c?.art || 'star', pick: !c && $('d-tx').open};
+  $('h-cat').textContent = c ? 'Edit category' : 'New category'; $('cat-name').value = c?.raw || ''; $('cat-kind').value = up ? 'in' : 'spend'; $('cat-kind-f').hidden = !!c || catEdit.pick; $('cat-err').textContent = '';
+  const can = c && !Cats.fixed(c.id); $('cat-gone').hidden = !can;
+  if (can) { const n = count(c.id); $('cat-to').innerHTML = [CAT.unknown, ...CATS.filter(x => x.id !== c.id && x.id !== 'unknown' && (c.kind === 'in' ? x.kind === 'in' : x.kind === 'spend'))].map(x => `<option value="${x.id}">${x.name}</option>`).join(''); $('cat-to-t').textContent = n ? `Remove it and move its ${n} payment${n === 1 ? '' : 's'} to` : 'Remove it and send future payments to'; }
+  artGrid(); $('d-cat').showModal(); $('d-cat').scrollTop = 0;
 }
 
 // ---------- upload ----------
@@ -425,7 +447,7 @@ async function saveUp() {
 }
 
 // ---------- actions ----------
-let tt; function toast(s) { const t = $('toast'); (document.querySelector('dialog[open]') || document.body).append(t); t.textContent = s; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 3500); }
+let tt; function toast(s) { const t = $('toast'); ([...document.querySelectorAll('dialog[open]')].pop() || document.body).append(t); t.textContent = s; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => t.hidden = true, 3500); }
 const ready = () => ['live', 'local'].includes(mode) || (toast('Your saved data hasn’t loaded yet. Try again in a moment.'), false);
 let armed = null;
 const sure = (b, msg) => { if (armed === b) { armed = null; return true; } armed = b; toast(msg); setTimeout(() => { if (armed === b) armed = null; }, 3500); return false; };
@@ -446,6 +468,10 @@ const act = {
   delgoal: b => { if (ready() && sure(b, 'Tap Delete again to remove this goal.')) attempt(async () => { await saveGoals(l => l.filter(g => g.id !== goalId)); $('d-goal').close(); }); },
   cats: () => { allCats = !allCats; render(); },
   sort: () => { const q = months[openMonth()].filter(t => t.cat === 'unknown').map(t => t.id); if (q.length) openTx(find(q[0]), q); },
+  newcat: () => openCat(null, editing.up),
+  newcat2: () => openCat(null, false),
+  cats2: () => { catList(); $('d-cats').showModal(); $('d-cats').scrollTop = 0; },
+  dropcat: () => { if (ready()) attempt(async () => { await saveCat(catEdit.id, {off: true, to: $('cat-to').value}); $('d-cat').close(); toast('Removed. You can bring it back at the bottom of the list.'); }); },
   skip: () => { const [a, ...r] = editing.queue; if (r.length) openTx(find(r[0]), r); else $('d-tx').close(); },
   savetx: b => { if (ready()) { b.disabled = true; attempt(saveTx).finally(() => b.disabled = false); } },
   deltx: b => { if (ready() && sure(b, 'Tap Delete again to remove this transaction.')) attempt(async () => { await saveRow(find(editing.id), () => null); $('d-tx').close(); toast('Deleted.'); }); },
@@ -472,12 +498,15 @@ document.addEventListener('click', e => {
   else if (d.goal) openGoal(goals.find(g => g.id === d.goal));
   else if (d.put) { if (ready()) attempt(async () => { let done = false; await saveGoals(l => l.map(g => { if (g.id !== d.id) return g; const s = g.s + d.put * 100; done = g.s < g.t && s >= g.t; return {...g, s}; })); if (done) party(); }); }
   else if (d.wish) { if (ready()) attempt(async () => { const w = wish.find(x => x.id === d.id); await saveWish(l => l.map(x => x.id === d.id ? {...x, st: d.wish} : x)); if (d.wish === 'skip') { party(); toast(`${rm(w.a)} not spent!`); } }); }
+  else if (d.cedit) openCat(d.cedit);
+  else if (d.cback) { if (ready()) attempt(() => saveCat(d.cback, {off: false})); }
+  else if (d.art) { catEdit.art = d.art; for (const x of $('cat-arts').children) x.setAttribute('aria-pressed', x === b); }
   else if (d.chip) { editing.cat = d.chip; for (const c of $('tx-in').querySelectorAll('.chip')) c.setAttribute('aria-pressed', c === b); }
   else if (d.unlock) take(batch[d.unlock], $('pdf-password-' + d.unlock).value);
 });
 $('file').addEventListener('change', e => { choose(e.target.files); e.target.value = ''; });
 for (const x of ['dragover', 'dragleave', 'drop']) $('drop').addEventListener(x, e => { e.preventDefault(); $('drop').classList.toggle('hot', x === 'dragover'); if (x === 'drop') choose(e.dataTransfer.files); });
-function addCats() { const up = $('add-dir').value === '1', was = $('add-cat').value; const l = CATS.filter(c => c.kind === 'any' || (up ? c.kind === 'in' || ['own', 'tng'].includes(c.id) : c.kind !== 'in')); $('add-cat').innerHTML = l.map(c => `<option value="${c.id}">${c.name}</option>`).join(''); if (l.some(c => c.id === was)) $('add-cat').value = was; }
+function addCats() { const up = $('add-dir').value === '1', was = $('add-cat').value; const l = fits(up); $('add-cat').innerHTML = l.map(c => `<option value="${c.id}">${c.name}</option>`).join(''); if (l.some(c => c.id === was)) $('add-cat').value = was; }
 $('add-dir').addEventListener('change', addCats); addCats();
 $('f-add').addEventListener('submit', e => { e.preventDefault(); const a = money($('add-amount').value), d = $('add-date').value;
   if (!(a > 0)) return $('add-err').textContent = 'Enter an amount, such as 12.50.';
@@ -490,6 +519,12 @@ $('f-pot').addEventListener('submit', e => { e.preventDefault(); const raw = $('
   if (ready()) attempt(async () => { await saveSet({weekly: w, ...(raw ? {pot: {amt, date}} : {})}); $('d-pot').close(); toast('Saved.'); }); });
 $('f-set').addEventListener('submit', e => { e.preventDefault(); const w = money($('set-weekly').value); if (!(w > 0)) return $('set-err').textContent = 'Enter a weekly limit, such as 250.';
   if (ready()) attempt(async () => { await saveSet({weekly: w, mom: $('set-mom').value.trim(), sponsor: $('set-sponsor').value.trim(), own: $('set-own').value.trim()}); $('d-set').close(); toast('Saved.'); }); });
+$('f-cat').addEventListener('submit', e => { e.preventDefault(); const name = $('cat-name').value.replace(/\s+/g, ' ').trim().slice(0, 28), {id, art, pick} = catEdit;
+  if (!name) return $('cat-err').textContent = 'Enter a name.';
+  if (CATS.some(c => c.id !== id && c.raw.toLowerCase() === name.toLowerCase())) return $('cat-err').textContent = 'You already have a category with that name.';
+  if (ready()) attempt(async () => { const at = id || 'u' + newId(), was = editing?.cat; if (pick) editing.cat = at;
+    try { await saveCat(at, id ? {name, art} : {name, art, kind: $('cat-kind').value}); } catch (x) { if (pick) editing.cat = was; throw x; }
+    $('d-cat').close(); toast(id ? 'Saved.' : pick ? `${name} added and picked.` : `${name} added.`); }); });
 let goalId = null;
 function openGoal(g) { goalId = g?.id || null; $('h-goal').textContent = g ? 'Edit goal' : 'New goal'; $('goal-name').value = g?.n || ''; $('goal-target').value = g ? g.t / 100 : ''; $('goal-saved').value = g ? g.s / 100 : '0'; $('goal-err').textContent = ''; $('goal-del').hidden = !g; $('d-goal').showModal(); }
 $('f-goal').addEventListener('submit', e => { e.preventDefault(); const n = $('goal-name').value.trim().slice(0, 40), t = money($('goal-target').value), s = money($('goal-saved').value || 0);
