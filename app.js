@@ -339,7 +339,7 @@ function render() {
   if (isTool(v) && lastView && !isTool(lastView)) from = lastView;
   // keep what is being typed or dragged while saved data comes in
   const typed = [...$('detail').querySelectorAll('input[id]')].map(e => [e.id, e.value]), at = document.activeElement?.id, before = $('detail').dataset.v;
-  $('home').innerHTML = Web ? Web.home({mode, now: shown(), months, set, today: today(), status: status(), unpaid: oweNow(), totals, pot, oweAll, owed, people, rm, dName, esc, feel, monthBar}) : home();
+  $('home').innerHTML = Web ? Web.home({mode, now: shown(), months, set, today: today(), status: status(), unpaid: oweNow(), totals, pot, oweAll, owed, people, rm, dName, esc, feel, monthBar, txRow}) : home();
   const d = v !== 'home' ? v : '';
   $('detail').dataset.v = d; $('detail').dataset.p = d.split('-')[0];
   $('detail').innerHTML = !d ? '' : `<div class="sheet ${before !== d ? 'enter' : ''}">${mode === 'loading' ? '<p class="empty">Opening up…</p>' : d === 'more' ? more() : d === 'scholarship' ? scholarship() : /^trends/.test(d) ? trends(d.slice(7)) : d === 'plan-owe' ? oweView() : d[0] === 'c' ? calendar(d.slice(2)) : month(d.slice(2))}</div>`;

@@ -20,7 +20,7 @@ It was built and tested with Bank Muamalat statements. Other banks may need chan
 
 ## The website
 
-`web.html` is the same app laid out for a computer: the page is one giant wallet and each section is a card you pull out. It shares its data with `index.html` in the same browser. It takes its pop-ups and scripts from `index.html`, so it has to be served (see below) rather than opened as a file.
+`web.html` is the same app laid out for a computer: the wallet is a little pet that talks, and Home shows the whole month at once. It shares its data with `index.html` in the same browser. It takes its pop-ups and scripts from `index.html`, so it has to be served (see below) rather than opened as a file.
 
 ## Run it
 
