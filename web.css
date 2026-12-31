@@ -7,7 +7,7 @@ html,body{background:var(--blue,#2f6df6);overflow:visible}body{overflow-x:clip;f
 .wtop{max-width:1280px;margin:0 auto;padding:18px 40px 14px;display:flex;align-items:center;flex-wrap:wrap;gap:12px 28px}
 .wbrand{display:flex;align-items:center;gap:12px;color:#fff;font:400 24px var(--fat);white-space:nowrap}
 #nav{position:static;transform:none;width:auto;height:auto;padding:0;background:none;border-radius:0;margin-left:auto;gap:4px;justify-content:flex-start}
-#nav button{flex:none;max-width:none;display:block;min-height:44px;padding:0 16px;border-radius:99px;font-size:17px;font-weight:700;color:#fff;transition:background .2s}#nav button:hover{background:#ffffff2e}#nav [aria-current]{background:#fff;color:var(--ink)}
+#nav button{flex:none;max-width:none;display:block;min-height:44px;padding:0 16px;border-radius:99px;font-size:17px;font-weight:700;color:#fff;transition:background .2s}#nav button:not([aria-current]):hover{background:#ffffff2e}#nav [aria-current]{background:#fff;color:var(--ink)}
 .wadd{min-height:50px;padding:0 22px;border:var(--bd);border-radius:99px;background:var(--yel);font:400 18px var(--fat);transition:translate .3s cubic-bezier(.3,2.2,.5,1)}.wadd:hover{translate:0 -3px}
 
 /* the wallet */
