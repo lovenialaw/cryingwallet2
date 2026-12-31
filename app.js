@@ -331,8 +331,8 @@ let lastView = null;
 // on a computer the phone frame scrolls, on a phone the page does
 const toTop = () => { scrollTo(0, 0); document.querySelector('.app').scrollTop = 0; };
 function render() {
-  const v = view();
-  document.body.dataset.view = v;
+  const v = view(), moved = lastView !== v;
+  document.body.dataset.view = v; $('home').classList.toggle('enter', v === 'home' && (moved || $('home').classList.contains('enter') && !document.querySelector('.doors')));
   // the back button returns to wherever this page was opened from
   if (isTool(v) && lastView && !isTool(lastView)) from = lastView;
   // keep what is being typed or dragged while saved data comes in
@@ -348,7 +348,8 @@ function render() {
   const on = v === 'home' || onHome(v) ? 'home' : 'more';
   const tabs = [['home', 'data-go="home"', 'Home'], ['more', 'data-go="more"', 'More']].map(([k, go, t]) => `<button ${go} ${on === k ? 'aria-current="page"' : ''}>${ico(k)}${t}</button>`);
   tabs.splice(1, 0, `<button data-act="add"><span class="addi">${ico('add')}</span>Add</button>`);
-  $('nav').innerHTML = tabs.join('');
+  $('nav').innerHTML = tabs.join(''); $('nav').classList.toggle('hop', moved);
+  if (moved) flood();
 }
 const openMonth = () => /^[mc]-/.test($('detail').dataset.v) ? $('detail').dataset.v.slice(2) : '';
 
@@ -497,6 +498,54 @@ let armed = null;
 const sure = (b, msg) => { if (armed === b) { armed = null; return true; } armed = b; toast(msg); setTimeout(() => { if (armed === b) armed = null; }, 3500); return false; };
 const attempt = async fn => { try { await fn(); } catch (e) { toast(SAVED_FAIL); } };
 
+// ---------- tap effects ----------
+// Every button squishes and splashes. The drops live in their own layer, because the tapped button is often redrawn or closed at once.
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+const BITS = {
+  tear: ['M12 2C15 8 20 12 20 16a8 7 0 0 1-16 0C4 12 9 8 12 2z', '#2f6df6'],
+  coin: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8v8', '#ffa51f'],
+  star: ['M12 2l3 6.500 7 .8-5.200 4.800 1.400 7L12 17.500 5.800 21l1.400-7L2 9.300l7-.8z', '#ffcf33'],
+  heart: ['M12 21C5 16 2 12 2 8a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 4-3 8-10 13z', '#ff4d7d']
+};
+let tapAt = null; // where the last page-changing tap was, and its colour
+function splash(x, y, kind, n, far) {
+  const fx = $('fx'), [path, fill] = BITS[kind];
+  if (fx.children.length > 60) return;
+  try { if (fx.matches(':popover-open')) fx.hidePopover(); fx.showPopover(); } catch { /* older browsers draw it on the page itself */ }
+  const add = (html, frames, opts) => { const i = document.createElement('i'); i.style.left = x + 'px'; i.style.top = y + 'px'; i.innerHTML = html; fx.append(i); i.animate(frames, {fill: 'both', ...opts}).onfinish = () => { i.remove(); if (!fx.children.length) try { fx.hidePopover(); } catch { /* same */ } }; };
+  add('<b></b>', [{transform: 'scale(.2)', opacity: .9}, {transform: `scale(${far / 34})`, opacity: 0}], {duration: 420, easing: 'ease-out'});
+  for (let k = 0; k < n; k++) {
+    const a = Math.PI * (1.12 + .76 * (n > 1 ? k / (n - 1) : .5)) + (Math.random() - .5) * .3, d = far * (.65 + Math.random() * .5), dx = Math.cos(a) * d, dy = Math.sin(a) * d, z = .7 + Math.random() * .5, t = kind === 'tear' ? 0 : (Math.random() - .5) * 260;
+    add(`<svg viewBox="0 0 24 24"><path d="${path}" fill="${fill}"/></svg>`, [
+      {transform: `translate(0,0) scale(.3)`, opacity: 1, easing: 'cubic-bezier(.1,.7,.4,1)'},
+      {transform: `translate(${dx * .75}px,${dy}px) rotate(${t * .6}deg) scale(${z})`, opacity: 1, offset: .45, easing: 'cubic-bezier(.5,0,.9,.6)'},
+      {transform: `translate(${dx * 1.15}px,${far * .7}px) rotate(${t}deg) scale(${z * .7})`, opacity: 0}], {duration: 620 + Math.random() * 200});
+  }
+}
+const DOOR = {scholarship: 'star', 'plan-owe': 'heart'};
+function tapFx(b, e) {
+  if (calm.matches) return;
+  const q = b.getBoundingClientRect(), key = !e.detail, x = key ? q.left + q.width / 2 : e.clientX, y = key ? q.top + q.height / 2 : e.clientY, a = b.dataset.act || '', wide = q.width > 200;
+  b.animate(wide ? [{scale: .96}, {scale: 1.02}, {scale: .995}, {scale: 1}] : [{scale: .86}, {scale: 1.1}, {scale: .96}, {scale: 1}], {duration: 380, easing: 'ease-out'});
+  if (b.matches('.door')) { tapAt = {x, y, c: b.style.background}; splash(x, y, DOOR[b.dataset.go] || (b.dataset.go[0] === 'c' ? 'tear' : 'coin'), 12, 110); }
+  else {
+    if (b.dataset.go || a === 'back') tapAt = {x, y, c: ''};
+    if (/^(del|clear|drop)/.test(a) || b.dataset.unlog) return; // deleting is not a party
+    if (a === 'wob' || b.matches('.poke')) splash(q.left + q.width / 2, q.top + q.height * .75, 'tear', 14, 95);
+    else if (a === 'add') splash(x, y, 'coin', 8, 80);
+    else if (b.matches('.dark,.big1,.tick')) splash(x, y, 'tear', 9, 80);
+    else splash(x, y, 'tear', 4, 42);
+  }
+}
+// The page behind a big button pours open from the spot that was tapped.
+function flood() {
+  const at = tapAt; tapAt = null; const sheet = $('detail').firstElementChild;
+  if (!at?.c || !sheet || calm.matches) return;
+  const q = sheet.getBoundingClientRect(), c = `${at.x - q.left}px ${at.y - q.top}px`; $('detail').style.background = at.c;
+  sheet.animate([{clipPath: `circle(0px at ${c})`}, {clipPath: `circle(${Math.ceil(Math.hypot(innerWidth, innerHeight))}px at ${c})`}], {duration: 480, easing: 'cubic-bezier(.2,.5,.4,1)'}).onfinish = () => { $('detail').style.background = ''; };
+}
+document.addEventListener('touchstart', () => {}, {passive: true}); // iPhones only show the pressed look when something listens for touches
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (b) tapFx(b, e); }, true);
 const act = {
   close: b => b.closest('dialog').close(),
   upload: () => { files(); $('d-up').showModal(); },
