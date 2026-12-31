@@ -58,3 +58,11 @@ html,body{background:var(--blue,#2f6df6);overflow:visible}body{overflow-x:clip;f
 .sheet .stitch{padding:14px 10px}.sheet .stitch.wdiary{display:block}.wdiary>.cal{position:static;padding:10px 4px}.cal .cell{min-height:66px;font-size:12px}.dropping::after{font-size:26px}
 .q,.sub2{font-size:17px}.num,.num.long{font-size:clamp(26px,8.6vw,44px)}.wl{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.wcard{transition:none}}
+
+/* a teardrop for a cursor: calm by default, happy over anything you can click, and crying while you press. Its tip is the pointing spot */
+@media(hover:hover) and (pointer:fine){
+body.web,body.web dialog{cursor:url(cursors/idle.png) 4 4,auto;cursor:image-set(url(cursors/idle.png) 1x,url(cursors/idle-2x.png) 2x) 4 4,auto}
+body.web :is(button,select,summary,label,a,input[type=checkbox],input[type=date]):not(:disabled){cursor:url(cursors/tap.png) 4 4,pointer;cursor:image-set(url(cursors/tap.png) 1x,url(cursors/tap-2x.png) 2x) 4 4,pointer}
+body.web:active,body.web dialog:active,body.web :is(button,select,summary,label,a,input[type=checkbox],input[type=date]):not(:disabled):active{cursor:url(cursors/press.png) 4 4,pointer;cursor:image-set(url(cursors/press.png) 1x,url(cursors/press-2x.png) 2x) 4 4,pointer}
+body.web button:disabled{cursor:inherit}
+}
