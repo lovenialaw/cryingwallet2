@@ -1,4 +1,6 @@
 {
+// web.html sets this to lay the same app out for a wide screen; on index.html it is empty
+const Web = window.WalletWeb;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -16,8 +18,8 @@ const days = ym => new Date(+ym.slice(0, 4), +ym.slice(5), 0).getDate();
 const DEFAULTS = {weekly: 25000, mom: '', sponsor: '', own: '', rules: [], pot: null, budgets: {}, cats: []};
 const SAVED_FAIL = 'That didn’t save. Check your connection and try again.';
 
-let set = DEFAULTS, months = {}, mode = 'loading', filter = null, batch = [], editing = null, calDay = null, allCats = false, stale = new Set();
-let owes = [], trCat = '', trMonth = '', plSign = -1, plOpen = '', plFind = '', cut = new Set(), homeYm = '', goFilter = null, from = '', wide = false, allNum = false;
+let set = DEFAULTS, months = {}, mode = 'loading', filter = null, batch = [], editing = null, calDay = null, allCats = !!window.WalletWeb, stale = new Set();
+let owes = [], trCat = '', trMonth = '', plSign = -1, plOpen = '', plFind = '', cut = new Set(), homeYm = '', goFilter = null, from = '', wide = !!Web, allNum = !!Web;
 
 // ---------- data ----------
 function load(docs, m) {
@@ -337,10 +339,11 @@ function render() {
   if (isTool(v) && lastView && !isTool(lastView)) from = lastView;
   // keep what is being typed or dragged while saved data comes in
   const typed = [...$('detail').querySelectorAll('input[id]')].map(e => [e.id, e.value]), at = document.activeElement?.id, before = $('detail').dataset.v;
-  $('home').innerHTML = home();
+  $('home').innerHTML = Web ? Web.home({mode, now: shown(), months, set, today: today(), status: status(), unpaid: oweNow(), totals, pot, oweAll, owed, people, rm, dName, esc, feel, monthBar}) : home();
   const d = v !== 'home' ? v : '';
   $('detail').dataset.v = d; $('detail').dataset.p = d.split('-')[0];
   $('detail').innerHTML = !d ? '' : `<div class="sheet ${before !== d ? 'enter' : ''}">${mode === 'loading' ? '<p class="empty">Opening up…</p>' : d === 'more' ? more() : d === 'scholarship' ? scholarship() : /^trends/.test(d) ? trends(d.slice(7)) : d === 'plan-owe' ? oweView() : d[0] === 'c' ? calendar(d.slice(2)) : month(d.slice(2))}</div>`;
+  if (Web && d) Web.page($('detail').firstElementChild);
   if (before === d) { for (const [id, val] of typed) if ($(id)) $(id).value = val; if (at && document.activeElement?.id !== at && $('detail').contains($(at))) $(at).focus({preventScroll: true}); }
   if (lastView !== null && lastView !== v) toTop();
   const strip = document.querySelector('.strip'); if (strip) { const c = strip.querySelector('[aria-pressed=true]'); strip.scrollLeft = c.offsetLeft - strip.clientWidth / 2 + c.offsetWidth / 2; }
@@ -348,7 +351,7 @@ function render() {
   const on = v === 'home' || onHome(v) ? 'home' : 'more';
   const tabs = [['home', 'data-go="home"', 'Home'], ['more', 'data-go="more"', 'More']].map(([k, go, t]) => `<button ${go} ${on === k ? 'aria-current="page"' : ''}>${ico(k)}${t}</button>`);
   tabs.splice(1, 0, `<button data-act="add"><span class="addi">${ico('add')}</span>Add</button>`);
-  $('nav').innerHTML = tabs.join(''); $('nav').classList.toggle('hop', moved);
+  $('nav').innerHTML = Web ? Web.nav(v, shown() || today().slice(0, 7)) : tabs.join(''); $('nav').classList.toggle('hop', moved);
   if (moved) flood();
 }
 const openMonth = () => /^[mc]-/.test($('detail').dataset.v) ? $('detail').dataset.v.slice(2) : '';
@@ -532,6 +535,7 @@ function tapFx(b, e) {
     if (b.dataset.go || a === 'back') tapAt = {x, y, c: ''};
     if (/^(del|clear|drop)/.test(a) || b.dataset.unlog) return; // deleting is not a party
     if (a === 'wob' || b.matches('.poke')) splash(q.left + q.width / 2, q.top + q.height * .75, 'tear', 14, 95);
+    else if (b.dataset.burst) splash(x, y, b.dataset.burst, 12, 110);
     else if (a === 'add') splash(x, y, 'coin', 8, 80);
     else if (b.matches('.dark,.big1,.tick')) splash(x, y, 'tear', 9, 80);
     else splash(x, y, 'tear', 4, 42);
