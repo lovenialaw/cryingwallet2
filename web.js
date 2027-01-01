@@ -54,13 +54,17 @@ const WalletWeb = window.WalletWeb = (() => {
     if (list.length) { const box = document.createElement('div'); box.className = 'days'; list[0].before(box); box.append(...list); }
     if (body.querySelector(':scope > .cal')) body.classList.add('wdiary');
     sheet.append(body);
-    // Spending and Money I owe: the total sits on the left with its extras, and the list is beside it
-    const v = document.getElementById('detail').dataset.v, one = s => body.querySelector(':scope > ' + s), owe = v === 'plan-owe' && one('.owel');
-    if (v === 'plan-owe' && !owe) sheet.classList.add('slim');
-    if (!owe && !(/^m-/.test(v) && one('.card'))) return;
+    // Spending, Scholarship and Money I owe: the total sits on the left with its extras, and the list is beside it
+    const v = document.getElementById('detail').dataset.v, one = s => body.querySelector(':scope > ' + s), owe = v === 'plan-owe' && one('.owel'), sch = v === 'scholarship' && one('.card:has(>.lines)');
+    if (one('.solo')) sheet.classList.add('slim');
+    if (!owe && !sch && !(/^m-/.test(v) && one('.card'))) return;
     const side = document.createElement('div'); side.className = 'wside'; sheet.classList.add('split'); top.before(side); side.append(top);
     if (owe) { const add = one('.acts'), b = add.firstElementChild; b.className = 'wnew'; top.append(b); add.remove(); }
-    else side.append(...['.flow', '.storyb'].map(one).filter(Boolean));
+    else if (sch) {
+      side.append(sch);
+      const rows = [...body.lastElementChild.querySelectorAll('.tx')]; // the latest five, and the rest on request
+      if (rows.length > 6) { const d = document.createElement('details'); d.className = 'wmore'; d.innerHTML = `<summary>Show ${rows.length - 5} older</summary>`; rows[4].after(d); d.append(...rows.slice(5)); }
+    } else side.append(...['.flow', '.storyb'].map(one).filter(Boolean));
   }
 
   let calm = 0;
