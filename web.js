@@ -52,20 +52,24 @@ const WalletWeb = window.WalletWeb = (() => {
     const body = document.createElement('div'), list = [...sheet.querySelectorAll(':scope > .dday')]; body.className = 'wbody';
     while (top.nextSibling) body.append(top.nextSibling);
     if (list.length) { const box = document.createElement('div'); box.className = 'days'; list[0].before(box); box.append(...list); }
-    if (body.querySelector(':scope > .cal')) body.classList.add('wdiary');
     sheet.append(body);
-    // Spending, Scholarship and Money I owe: the total sits on the left with its extras, and the list is beside it
-    const v = document.getElementById('detail').dataset.v, one = s => body.querySelector(':scope > ' + s), owe = v === 'plan-owe' && one('.owel'), sch = v === 'scholarship' && one('.card:has(>.lines)');
+    // The banner sits on the left with its extras, and the list is beside it
+    const v = document.getElementById('detail').dataset.v, one = s => body.querySelector(':scope > ' + s), owe = v === 'plan-owe' && one('.owel'), sch = v === 'scholarship' && one('.card:has(>.lines)'), cal = one('.cal');
     if (one('.solo')) sheet.classList.add('slim');
-    if (!owe && !sch && !(/^m-/.test(v) && one('.card'))) return;
+    if (!owe && !sch && !cal && v !== 'more' && !(/^m-/.test(v) && one('.card'))) return;
     const side = document.createElement('div'); side.className = 'wside'; sheet.classList.add('split'); top.before(side); side.append(top);
     if (owe) { const add = one('.acts'), b = add.firstElementChild; b.className = 'wnew'; top.append(b); add.remove(); }
+    else if (cal) { side.classList.add('stay'); side.append(cal); }
+    else if (v === 'more') { top.insertAdjacentHTML('beforeend', `<div class="ans"><div><p class="q">Look back, make a report or change your settings.</p></div>${Pet.stand('joy')}</div>`); one('.brand')?.remove(); if (one('.note')) side.append(one('.note')); }
     else if (sch) {
       side.append(sch);
       const rows = [...body.lastElementChild.querySelectorAll('.tx')]; // the latest five, and the rest on request
       if (rows.length > 6) { const d = document.createElement('details'); d.className = 'wmore'; d.innerHTML = `<summary>Show ${rows.length - 5} older</summary>`; rows[4].after(d); d.append(...rows.slice(5)); }
     } else side.append(...['.flow', '.storyb'].map(one).filter(Boolean));
   }
+
+  // Settings has the same two sides: the wallet on the left, the form beside it
+  document.addEventListener('click', e => { const b = e.target.closest('[data-act=settings]') && document.querySelector('#f-set>.bar'); if (b && !b.querySelector('.pet')) b.insertAdjacentHTML('beforeend', `<p>I use these to work out what’s yours to spend.</p>${Pet.stand('joy')}`); });
 
   let calm = 0;
   document.addEventListener('click', e => {
