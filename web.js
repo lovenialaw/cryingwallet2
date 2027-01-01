@@ -53,6 +53,10 @@ const WalletWeb = window.WalletWeb = (() => {
     while (top.nextSibling) body.append(top.nextSibling);
     if (list.length) { const box = document.createElement('div'); box.className = 'days'; list[0].before(box); box.append(...list); }
     if (body.querySelector(':scope > .cal')) body.classList.add('wdiary');
+    // Spending and Money I owe read top to bottom in one narrow column, the main list first
+    const v = document.getElementById('detail').dataset.v, one = s => body.querySelector(':scope > ' + s);
+    if (/^m-/.test(v) && one('.card')) { body.prepend(one('.card')); sheet.classList.add('slim'); }
+    if (v === 'plan-owe') { sheet.classList.add('slim'); if (one('.owel')) { const add = one('.acts'); add.firstElementChild.className = 'wnew'; top.querySelector('.bar').append(add.firstElementChild); add.remove(); } }
     sheet.append(body);
   }
 

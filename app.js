@@ -18,8 +18,8 @@ const days = ym => new Date(+ym.slice(0, 4), +ym.slice(5), 0).getDate();
 const DEFAULTS = {weekly: 25000, mom: '', sponsor: '', own: '', rules: [], pot: null, budgets: {}, cats: []};
 const SAVED_FAIL = 'That didn’t save. Check your connection and try again.';
 
-let set = DEFAULTS, months = {}, mode = 'loading', filter = null, batch = [], editing = null, calDay = null, allCats = !!window.WalletWeb, stale = new Set();
-let owes = [], trCat = '', trMonth = '', plSign = -1, plOpen = '', plFind = '', cut = new Set(), homeYm = '', goFilter = null, from = '', wide = !!Web, allNum = !!Web;
+let set = DEFAULTS, months = {}, mode = 'loading', filter = null, batch = [], editing = null, calDay = null, allCats = false, stale = new Set();
+let owes = [], trCat = '', trMonth = '', plSign = -1, plOpen = '', plFind = '', cut = new Set(), homeYm = '', goFilter = null, from = '', wide = !!Web, allNum = false;
 
 // ---------- data ----------
 function load(docs, m) {
