@@ -53,11 +53,14 @@ const WalletWeb = window.WalletWeb = (() => {
     while (top.nextSibling) body.append(top.nextSibling);
     if (list.length) { const box = document.createElement('div'); box.className = 'days'; list[0].before(box); box.append(...list); }
     if (body.querySelector(':scope > .cal')) body.classList.add('wdiary');
-    // Spending and Money I owe read top to bottom in one narrow column, the main list first
-    const v = document.getElementById('detail').dataset.v, one = s => body.querySelector(':scope > ' + s);
-    if (/^m-/.test(v) && one('.card')) { body.prepend(one('.card')); sheet.classList.add('slim'); }
-    if (v === 'plan-owe') { sheet.classList.add('slim'); if (one('.owel')) { const add = one('.acts'); add.firstElementChild.className = 'wnew'; top.querySelector('.bar').append(add.firstElementChild); add.remove(); } }
     sheet.append(body);
+    // Spending and Money I owe: the total sits on the left with its extras, and the list is beside it
+    const v = document.getElementById('detail').dataset.v, one = s => body.querySelector(':scope > ' + s), owe = v === 'plan-owe' && one('.owel');
+    if (v === 'plan-owe' && !owe) sheet.classList.add('slim');
+    if (!owe && !(/^m-/.test(v) && one('.card'))) return;
+    const side = document.createElement('div'); side.className = 'wside'; sheet.classList.add('split'); top.before(side); side.append(top);
+    if (owe) { const add = one('.acts'), b = add.firstElementChild; b.className = 'wnew'; top.append(b); add.remove(); }
+    else side.append(...['.flow', '.storyb'].map(one).filter(Boolean));
   }
 
   let calm = 0;

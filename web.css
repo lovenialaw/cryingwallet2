@@ -39,14 +39,18 @@ html,body{background:#fff8ee;overflow:visible}body{overflow-x:clip;font-size:15p
 .wbody.wdiary{columns:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;align-items:start}.wdiary>*{grid-column:1/-1}.wdiary>.picked{justify-self:start}.wdiary>.cal{grid-column:1;position:sticky;top:14px;padding:14px 12px}.wdiary>:is(.days,.empty){grid-column:2}
 .cal .cell{min-height:70px;font-size:12px;padding-top:4px}.cal .cell svg{width:min(36px,84%)}.cell:hover{background:#eef4ff}.cell[aria-pressed=true]{background:var(--yel)}
 
-/* Spending and Money I owe: one narrow column */
+/* Spending and Money I owe: the total on the left, the list beside it. Stacked when there is no room */
 .slim{max-width:680px;margin:0 auto}.slim .wbody{columns:auto}
-.slim .storyb{min-height:54px;padding:6px 18px;border:1.5px solid var(--line);background:#fff}.slim .flow{margin-bottom:14px}.slim .full summary{justify-content:flex-start;padding-left:18px}
-.wnew{min-height:44px;margin-left:auto;padding:0 16px;border:2px solid var(--ink);border-radius:99px;background:#fff;font-weight:700}
-.owel:empty{display:none}.top:has(.wnew) .ans>.pet{margin-top:0}.owel{padding:0 18px;margin-bottom:14px;border:1.5px solid var(--line);border-radius:20px;background:#fff}
+.split{max-width:1000px;margin:0 auto;display:flex;flex-direction:column}.split .wside{display:contents}.split .wbody{columns:auto}.split :is(.flow,.storyb){order:1}.split .flow{width:100%;margin-bottom:14px}
+.split .storyb{min-height:54px;padding:6px 18px;border:1.5px solid var(--line);background:#fff}.split .full summary{justify-content:flex-start;padding-left:18px}
+.wnew{display:block;width:100%;min-height:44px;margin-top:14px;border:2px solid var(--ink);border-radius:99px;background:#fff;font-weight:700;text-align:center}
+.owel:empty{display:none}.owel{padding:0 18px;margin-bottom:14px;border:1.5px solid var(--line);border-radius:20px;background:#fff}
 .owel .owe{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 16px;margin:0;padding:14px 0;border:0;border-radius:0;background:none}.owel .owe+.owe{border-top:1.5px solid var(--line)}
 .owel .gn{grid-area:1/1;justify-content:flex-start;min-height:44px}.owel .owe .gn b{font-size:18px}.owel .owem{display:contents}.owel .fig{grid-area:1/2;text-align:right}.owel .due{grid-area:2/2;justify-self:end;border-width:2px;font-size:13px}.owel .owe>.mono{grid-area:2/1}.owel .trk{grid-column:1/-1;margin-top:10px}
-.owel .put{grid-column:1/-1;margin-top:12px}.owel .put button{flex:none;height:44px;padding:0 18px;border-width:2px}.owel .put button+button{border-color:transparent;text-decoration:underline;text-underline-offset:3px}
+.owel .put{grid-column:1/-1;margin-top:12px}.owel .put button{flex:none;height:44px;padding:0 18px;border-width:2px}.owel .put button+button{border-color:transparent;text-decoration:underline;text-underline-offset:3px;padding:0 8px}
+@media(min-width:860px){.split{display:grid;grid-template-columns:320px minmax(0,1fr);gap:14px;align-items:start}.split .wside{display:block}.split .wside>:last-child{margin-bottom:0}
+.split .top{padding:12px 20px 18px}.split .top>.mbar{position:static;margin:0 0 6px -14px;background:none}.split .num,.split .num.long{font-size:32px}.split .ans{gap:4px}.split .ans .poke,.split .ans>.pet{width:82px;margin:0 -6px 0 0}.split .wl{font-size:14px;margin-inline:0}.split .flow b{font-size:15px}
+.owel .owe{grid-template-columns:minmax(0,1fr) auto auto;gap:0 20px}.owel .put{grid-area:1/3/3/4;margin:0;align-self:center}}
 
 .dropping::after{content:"Drop your statement anywhere";position:fixed;inset:18px;z-index:60;display:grid;place-items:center;border:4px dashed var(--ink);border-radius:30px;background:#ffcf33f2;font:400 30px var(--fat);text-align:center;pointer-events:none}
 .toast{bottom:28px;max-width:min(460px,calc(100% - 32px))}
