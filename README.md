@@ -18,6 +18,10 @@ A monthly spending tracker for Malaysian bank statements, starring a wallet that
 
 It was built and tested with Bank Muamalat statements. Other banks may need changes in `parser.js`.
 
+## The website
+
+`web.html` is the same app laid out for a computer: the wallet is a little pet that talks, and Home shows the whole month at once. It shares its data with `index.html` in the same browser. It takes its pop-ups and scripts from `index.html`, so it has to be served (see below) rather than opened as a file.
+
 ## Run it
 
 There is nothing to install or build. Open `index.html` in a browser, or serve the folder:
@@ -45,6 +49,7 @@ After opening it for the first time, use Settings to fill in the names on your s
 | `index.html` | The page and its pop-ups |
 | `style.css` | The look |
 | `app.js` | Every screen and action |
+| `web.html`, `web.css`, `web.js` | The website layout |
 | `wallet.js` | The wallet character |
 | `icons.js` | Category icons |
 | `categories.js` | Categories and sorting rules |

@@ -1,0 +1,72 @@
+/* The website: a light page with the wallet as a little pet. Loaded after style.css, which draws everything inside the cards. */
+:root{--h:100dvh;--vh:100dvh;--side:max(24px,calc(50% - 536px))}
+html,body{background:#fff8ee;overflow:visible}body{overflow-x:clip;font-size:15px}
+.app{width:auto;height:auto;max-width:none;margin:0;padding:22px var(--side) 48px;border:0;border-radius:0;background:none;overflow:visible}.pane{padding:0}
+#web-fail,noscript p{text-align:center;padding:40px 20px;font:600 16px system-ui,sans-serif}
+
+.wtop{background:#fff;padding:9px var(--side);display:flex;align-items:center;flex-wrap:wrap;gap:4px 20px}
+.wbrand{display:flex;align-items:center;gap:9px;min-height:44px;font:400 18px var(--fat);white-space:nowrap}
+#nav{position:static;transform:none;width:auto;height:auto;padding:0;background:none;border-radius:0;justify-content:flex-start}
+#nav button{flex:none;max-width:none;display:block;min-height:44px;padding:0 12px;font-size:15px;font-weight:700;color:var(--soft);text-decoration:underline 3px transparent;text-underline-offset:7px;transition:text-decoration-color .2s}#nav button:hover{color:var(--ink);text-decoration-color:var(--line)}#nav [aria-current],#nav [aria-current]:hover{color:var(--ink);text-decoration-color:var(--pink)}
+.wadd{min-height:44px;margin-left:auto;padding:0 16px;border:2px solid var(--ink);border-radius:99px;background:var(--yel);font-weight:700;transition:translate .3s cubic-bezier(.3,2.2,.5,1)}.wadd:hover{translate:0 -2px}
+
+/* home */
+.mbar{margin:0}.mbar .pickm{min-width:116px}.mbar button{width:44px}
+.whello{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:6px 24px}.wsum{padding-bottom:14px}.wsum .mbar{margin:0 0 4px -14px;background:none}
+.wsum h1{font-size:15px}.wnum,.wsum h1.wnum{font:400 40px/1.15 var(--fat);white-space:nowrap}.wsum h1.wnum.small{font-size:30px;white-space:normal}.wsum .dark{flex:none;min-height:48px;margin-top:12px;font-size:17px;background:var(--yel)}
+.wpet{display:flex;align-items:flex-end;margin-left:auto;padding-right:26px}.wpet .poke{width:112px;margin:0 0 -3px}.wsays{max-width:230px;margin:0 6px 52px 0;padding:9px 15px;border:2px solid var(--ink);border-radius:16px 16px 4px 16px;background:#fff}
+.wbar{height:16px;border:2.5px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden}.wbar i{display:block;height:100%;background:var(--blue);transition:width .7s}.wbl{display:flex;justify-content:space-between;gap:12px;margin:5px 2px 0}
+.wdo{display:flex;flex-wrap:wrap;gap:4px 20px;margin:2px 2px 8px}.wdo button{min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.wtiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}.wtile{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;padding:12px 16px;border-radius:18px;background:var(--c);transition:translate .3s cubic-bezier(.3,2.2,.5,1)}.wtile:hover{translate:0 -4px}.wtile>*{grid-column:1}.wtile .ft{font-size:22px;line-height:1.2;white-space:nowrap}.wtile small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wtile .ic{grid-area:1/2/4/3;width:36px;transition:transform .3s cubic-bezier(.3,2.2,.5,1)}.wtile:hover .ic{transform:rotate(-10deg) scale(1.12)}
+.wcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.wstack{display:flex;flex-direction:column;gap:14px}.wstack>:last-child{flex:1}
+.wbox{padding:12px 18px 14px;border:1.5px solid var(--line);border-radius:20px;background:#fff}.wbox .cardh{min-height:38px}.wbox h2{font-size:16px;font-weight:700}.wbox .more{padding-left:8px;font-size:14px}
+:is(.wbox,.wbody) .cat{min-height:46px;gap:10px;padding:4px 0}:is(.wbox,.wbody) .cat .ic,.tx .ic{width:26px}.trk{height:6px;margin-top:4px}.wbox .cat[aria-pressed=true]{background:#ffe9a3;box-shadow:0 0 0 1px #ffe9a3,-9px 0 0 #ffe9a3,9px 0 0 #ffe9a3;border-radius:2px}
+.tx{min-height:50px;padding:5px 0;gap:10px;border-top-width:1.5px}.mono,.wbody .mono{font-size:13px}
+.wbox .wk{font-size:13px}.wbox .cell{min-height:0;padding:4px 0}.wbox .cell svg{width:min(31px,84%)}
+.wwho{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1.5px solid var(--line)}.wwho b{display:block;overflow-wrap:anywhere}.wwho button{flex:none;min-height:44px;padding:0 14px;border:2px solid var(--ink);border-radius:12px;background:var(--green);font-weight:700}
+.winto .wtile{animation:pop .42s backwards cubic-bezier(.3,1.6,.5,1)}.winto .wtile:nth-child(2){animation-delay:50ms}.winto .wtile:nth-child(3){animation-delay:.1s}.winto .wtile:nth-child(4){animation-delay:.15s}
+
+/* a section: a slim coloured banner, then white cards in two columns */
+.sheet{background:none;min-height:0;padding:0}
+.top{margin:0 0 14px;padding:10px 22px 16px;border-radius:22px}.top .bar{min-height:44px}.top .bar .mid{flex:none;text-align:left}.top .ttl{font-size:22px}.top [data-act=back],.top [data-act=wide],.top .gap{display:none}.top>.mbar{position:absolute;right:14px;top:10px}
+.round{width:44px;height:44px;border-width:2px}
+.ans{min-height:84px;padding:0}.q,.sub2{font-size:15px}.num,.num.long{font-size:38px}.ans>.pet{width:92px;margin:-34px 14px -16px 0}.ans .poke{width:112px;margin:-30px 4px -8px 0}
+.top:has(>.mbar) .ans>:is(.pet,.poke){margin-top:0}.water{height:16px;border-width:2.5px}
+.wbody{columns:2 380px;column-gap:14px}.wbody>*{break-inside:avoid}.wbody>details,.wbody>.owel{break-inside:auto}.wbody :is(.card,.panel){break-inside:avoid}
+.card,.panel,.flow,.seg{border-width:1.5px}.card{padding:6px 18px;margin-bottom:14px}.cardh h2,.lab h2,.ddh h2,.owe .gn b{font-size:16px}.ln{min-height:48px}.ln .ic{width:28px}.fig{font-size:20px}
+.storyb{min-height:52px;font-size:15px;border-width:2px}.wbody>.acts{margin-bottom:14px}.wbody>.acts .dark{min-height:48px;font-size:17px;border-width:2px;background:var(--yel)}.owel{margin-top:0}.solo{width:130px}.brand{font-size:18px}
+:is(.wbox,.wbody) :is(.cat,.tx,.ln):not([aria-pressed=true]):hover{background:#fff4cf;box-shadow:0 0 0 1px #fff4cf,-9px 0 0 #fff4cf,9px 0 0 #fff4cf}
+.wbody.wdiary{columns:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;align-items:start}.wdiary>*{grid-column:1/-1}.wdiary>.picked{justify-self:start}.wdiary>.cal{grid-column:1;position:sticky;top:14px;padding:14px 12px}.wdiary>:is(.days,.empty){grid-column:2}
+.cal .cell{min-height:70px;font-size:12px;padding-top:4px}.cal .cell svg{width:min(36px,84%)}.cell:hover{background:#eef4ff}.cell[aria-pressed=true]{background:var(--yel)}
+
+/* Spending, Scholarship and Money I owe: the total on the left, the list beside it. Stacked when there is no room */
+.slim{max-width:680px;margin:0 auto}.slim .wbody{columns:auto}
+.split{max-width:1000px;margin:0 auto;display:flex;flex-direction:column}.split .wside{display:contents}.split .wbody{columns:auto}.split :is(.flow,.storyb,.wside>.card){order:1}.split .bar .round{margin-left:auto}.wmore summary{min-height:44px;display:flex;align-items:center;border-top:1.5px solid var(--line);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;list-style:none}.wmore summary::-webkit-details-marker{display:none}.wmore[open] summary{display:none}.split .flow{width:100%;margin-bottom:14px}
+.split .storyb{min-height:54px;padding:6px 18px;border:1.5px solid var(--line);background:#fff}.split .full summary{justify-content:flex-start;padding-left:18px}
+.wnew{display:block;width:100%;min-height:44px;margin-top:14px;border:2px solid var(--ink);border-radius:99px;background:#fff;font-weight:700;text-align:center}
+.owel:empty{display:none}.owel{padding:0 18px;margin-bottom:14px;border:1.5px solid var(--line);border-radius:20px;background:#fff}
+.owel .owe{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 16px;margin:0;padding:14px 0;border:0;border-radius:0;background:none}.owel .owe+.owe{border-top:1.5px solid var(--line)}
+.owel .gn{grid-area:1/1;justify-content:flex-start;min-height:44px}.owel .owe .gn b{font-size:18px}.owel .owem{display:contents}.owel .fig{grid-area:1/2;text-align:right}.owel .due{grid-area:2/2;justify-self:end;border-width:2px;font-size:13px}.owel .owe>.mono{grid-area:2/1}.owel .trk{grid-column:1/-1;margin-top:10px}
+.owel .put{grid-column:1/-1;margin-top:12px}.owel .put button{flex:none;height:44px;padding:0 18px;border-width:2px}.owel .put button+button{border-color:transparent;text-decoration:underline;text-underline-offset:3px;padding:0 8px}
+@media(min-width:860px){.split{display:grid;grid-template-columns:320px minmax(0,1fr);gap:14px;align-items:start}.split .wside{display:block}.split .tix{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}.split .wside>:last-child{margin-bottom:0}
+.split .top{padding:12px 20px 18px}.split .top>.mbar{position:static;margin:0 0 6px -14px;background:none}.split .num,.split .num.long{font-size:32px}.split .ans{gap:4px}.split .ans .poke,.split .ans>.pet{width:82px;margin:0 -6px 0 0}.split .wl{font-size:14px;margin-inline:0}.split .flow b{font-size:15px}
+.owel .owe{grid-template-columns:minmax(0,1fr) auto auto;gap:0 20px}.owel .put{grid-area:1/3/3/4;margin:0;align-self:center}}
+
+.dropping::after{content:"Drop your statement anywhere";position:fixed;inset:18px;z-index:60;display:grid;place-items:center;border:4px dashed var(--ink);border-radius:30px;background:#ffcf33f2;font:400 30px var(--fat);text-align:center;pointer-events:none}
+.toast{bottom:28px;max-width:min(460px,calc(100% - 32px))}
+@media(min-width:600px){dialog{width:440px;max-height:calc(100dvh - 40px)}#d-story{width:420px;height:min(780px,calc(100dvh - 40px))}}
+
+@media(max-width:1000px){.wcols{grid-template-columns:repeat(2,minmax(0,1fr))}.wstack{grid-column:1/-1;flex-direction:row;align-items:stretch}.wstack>*{flex:1}.wtiles{grid-template-columns:repeat(2,minmax(0,1fr))}#nav{order:3;width:100%;margin:0 -12px;overflow-x:auto;scrollbar-width:none}}
+@media(max-width:700px){:root{--side:14px}.app{padding-top:14px}#nav{width:calc(100% + 8px);margin:0 -4px;justify-content:space-between}#nav button{padding:0 4px;font-size:14px;white-space:nowrap}
+.wcols{grid-template-columns:minmax(0,1fr)}.wstack{flex-direction:column}.wtile{padding:12px 14px}.wtile .ft{font-size:19px}.wtile .ic{grid-area:1/2;width:26px}.wpet{padding-right:4px}.wpet .poke{width:92px}.wsays{margin-bottom:38px}
+.top{padding:8px 16px 14px}.top>.mbar{position:static;margin:0 0 4px -14px;background:none}.num,.num.long{font-size:clamp(28px,8.6vw,36px)}.ans>.pet{margin:-6px 0 -10px}.ans .poke{width:96px;margin:0}
+.wbody.wdiary{display:block}.wdiary>.cal{position:static;padding:10px 6px}.dropping::after{font-size:24px}}
+@media(pointer:coarse){.wbox .cell{min-height:48px}}
+
+/* a teardrop for a cursor: calm by default, happy over anything you can click, and crying while you press. Its tip is the pointing spot */
+@media(hover:hover) and (pointer:fine){
+body.web,body.web dialog{cursor:url(cursors/idle.png) 4 4,auto;cursor:image-set(url(cursors/idle.png) 1x,url(cursors/idle-2x.png) 2x) 4 4,auto}
+body.web :is(button,select,summary,label,a,input[type=checkbox],input[type=date]):not(:disabled){cursor:url(cursors/tap.png) 4 4,pointer;cursor:image-set(url(cursors/tap.png) 1x,url(cursors/tap-2x.png) 2x) 4 4,pointer}
+body.web:active,body.web dialog:active,body.web :is(button,select,summary,label,a,input[type=checkbox],input[type=date]):not(:disabled):active{cursor:url(cursors/press.png) 4 4,pointer;cursor:image-set(url(cursors/press.png) 1x,url(cursors/press-2x.png) 2x) 4 4,pointer}
+body.web button:disabled{cursor:inherit}
+}
