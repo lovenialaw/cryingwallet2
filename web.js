@@ -59,7 +59,7 @@ const WalletWeb = window.WalletWeb = (() => {
     if (!owe && !sch && !cal && v !== 'more' && !(/^m-/.test(v) && one('.card'))) return;
     const side = document.createElement('div'); side.className = 'wside'; sheet.classList.add('split'); top.before(side); side.append(top);
     if (owe) { const add = one('.acts'), b = add.firstElementChild; b.className = 'wnew'; top.append(b); add.remove(); }
-    else if (cal) { side.classList.add('stay'); side.append(cal); }
+    else if (cal) { side.append(cal); }
     else if (v === 'more') { top.insertAdjacentHTML('beforeend', `<div class="ans"><div><p class="q">Look back, make a report or change your settings.</p></div>${Pet.stand('joy')}</div>`); one('.brand')?.remove(); if (one('.note')) side.append(one('.note')); }
     else if (sch) {
       side.append(sch);
