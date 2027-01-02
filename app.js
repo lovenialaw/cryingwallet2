@@ -592,7 +592,7 @@ document.addEventListener('click', e => {
   else if (d.tx) openTx(find(d.tx));
   else if (d.cat) toList(d.cat);
   else if (d.flt) { filter = d.flt === 'all' ? null : d.flt; render(); }
-  else if (d.day) { calDay = d.day; const sl = document.querySelector('.strip')?.scrollLeft; if (filter) filter = null; render(); if (sl != null) document.querySelector('.strip').scrollLeft = sl; const s = $('d-' + d.day); if (s) s.scrollIntoView({behavior: 'smooth', block: 'start'}); else toast(`No payments on ${dName(d.day)}.`); }
+  else if (d.day) { calDay = d.day; const sl = document.querySelector('.strip')?.scrollLeft; if (filter) filter = null; render(); if (sl != null) document.querySelector('.strip').scrollLeft = sl; const s = $('d-' + d.day); if (s) s.scrollIntoView({behavior: Web ? 'auto' : 'smooth', block: 'start'}); else toast(`No payments on ${dName(d.day)}.`); }
   else if (d.trm) { trMonth = d.trm; render(); }
   else if (d.sign) { plSign = +d.sign; plOpen = ''; render(); }
   else if (d.place != null) { plOpen = plOpen === d.place ? '' : d.place; $('pl-rows').innerHTML = placeRows(); }

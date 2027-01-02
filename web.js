@@ -59,13 +59,22 @@ const WalletWeb = window.WalletWeb = (() => {
     if (!owe && !sch && !cal && v !== 'more' && !(/^m-/.test(v) && one('.card'))) return;
     const side = document.createElement('div'); side.className = 'wside'; sheet.classList.add('split'); top.before(side); side.append(top);
     if (owe) { const add = one('.acts'), b = add.firstElementChild; b.className = 'wnew'; top.append(b); add.remove(); }
-    else if (cal) { side.append(cal); }
+    else if (cal) { side.append(cal); pickDay(cal, top, body); }
     else if (v === 'more') { top.insertAdjacentHTML('beforeend', `<div class="ans"><div><p class="q">Look back, make a report or change your settings.</p></div>${Pet.stand('joy')}</div>`); one('.brand')?.remove(); if (one('.note')) side.append(one('.note')); }
     else if (sch) {
       side.append(sch);
       const rows = [...body.lastElementChild.querySelectorAll('.tx')]; // the latest five, and the rest on request
       if (rows.length > 6) { const d = document.createElement('details'); d.className = 'wmore'; d.innerHTML = `<summary>Show ${rows.length - 5} older</summary>`; rows[4].after(d); d.append(...rows.slice(5)); }
     } else side.append(...['.flow', '.storyb'].map(one).filter(Boolean));
+  }
+
+  // The day chosen in the calendar comes first and stands out, and the other days follow it
+  function pickDay(cal, top, body) {
+    const d = cal.querySelector('[aria-pressed=true]')?.dataset.day, box = body.querySelector('.days'); if (!d || !box || body.querySelector('.picked')) return;
+    let on = box.querySelector('#d-' + d);
+    if (!on) { on = document.createElement('section'); on.className = 'dday'; on.id = 'd-' + d; on.innerHTML = `<div class="ddh"><h2>${top.querySelector('.q').textContent}</h2></div><p class="empty">No payments this day</p>`; }
+    on.classList.add('on'); if (box.firstElementChild === on) return;
+    box.prepend(on); on.insertAdjacentHTML('afterend', '<h2 class="wrest">Other days</h2>');
   }
 
   // Settings has the same two sides: the wallet on the left, the form beside it
