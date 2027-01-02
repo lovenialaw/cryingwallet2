@@ -18,7 +18,7 @@ const days = ym => new Date(+ym.slice(0, 4), +ym.slice(5), 0).getDate();
 const DEFAULTS = {weekly: 25000, mom: '', sponsor: '', own: '', rules: [], pot: null, budgets: {}, cats: []};
 const SAVED_FAIL = 'That didn’t save. Check your connection and try again.';
 
-let set = DEFAULTS, months = {}, mode = 'loading', filter = null, batch = [], editing = null, calDay = null, allCats = false, stale = new Set();
+let set = DEFAULTS, months = {}, mode = 'loading', filter = null, batch = [], editing = null, calDay = null, tapped = null, allCats = false, stale = new Set();
 let owes = [], trCat = '', trMonth = '', plSign = -1, plOpen = '', plFind = '', cut = new Set(), homeYm = '', goFilter = null, from = '', wide = !!Web, allNum = false;
 
 // ---------- data ----------
@@ -322,7 +322,7 @@ function calendar(ym) {
   let h = top('cal', head('Diary', `<button class="round" data-act="wide" aria-pressed="${wide}" aria-label="${wide ? 'Show a row of days' : 'Show the whole month'}">${ico('cal')}</button>`) + monthBar(ym, 'c'), {...ans, pet: Pet.stand(pick.spent > day * 2.5 ? 'sob' : pick.spent > day ? 'side' : 'joy')}, wide ? '' : `<div class="strip">${cells}</div>`);
   if (wide) h += `<div class="card cal"><div class="wk mono" aria-hidden="true">${WD.map(x => `<span>${x.slice(0, 3)}</span>`).join('')}</div><div class="grid">${'<span></span>'.repeat(wd(ym + '-01'))}${cells}</div></div>`;
   if (filter) h += `<button class="pill picked" data-flt="all" aria-label="Clear ${name} filter">${CAT[f] ? icon(f) : ''}${name} ✕</button>`;
-  h += Object.keys(by).sort().reverse().map(d => { const x = daySum(by[d]); return `<section class="dday" id="d-${d}"><div class="ddh"><h2>${WD[wd(d)]} ${+d.slice(8)}</h2><span class="nums">${x.out ? `<span class="neg">−${rm(x.out)}</span>` : ''}${x.in ? `<span class="pos">+${rm(x.in)}</span>` : ''}</span></div><div class="card">${by[d].map(t => txRow(t)).join('')}</div></section>`; }).join('') || '<p class="empty">No payments yet</p>';
+  h += Object.keys(by).sort().reverse().map(d => { const x = daySum(by[d]); return `<section class="dday ${d === tapped && d === calDay ? 'on' : ''}" id="d-${d}"><div class="ddh"><h2>${WD[wd(d)]} ${+d.slice(8)}</h2><span class="nums">${x.out ? `<span class="neg">−${rm(x.out)}</span>` : ''}${x.in ? `<span class="pos">+${rm(x.in)}</span>` : ''}</span></div><div class="card">${by[d].map(t => txRow(t)).join('')}</div></section>`; }).join('') || '<p class="empty">No payments yet</p>';
   return h;
 }
 
@@ -592,7 +592,7 @@ document.addEventListener('click', e => {
   else if (d.tx) openTx(find(d.tx));
   else if (d.cat) toList(d.cat);
   else if (d.flt) { filter = d.flt === 'all' ? null : d.flt; render(); }
-  else if (d.day) { calDay = d.day; const sl = document.querySelector('.strip')?.scrollLeft; if (filter) filter = null; render(); if (sl != null) document.querySelector('.strip').scrollLeft = sl; const s = $('d-' + d.day); if (s) s.scrollIntoView({behavior: 'smooth', block: 'start'}); else toast(`No payments on ${dName(d.day)}.`); }
+  else if (d.day) { calDay = tapped = d.day; const sl = document.querySelector('.strip')?.scrollLeft; if (filter) filter = null; render(); if (sl != null) document.querySelector('.strip').scrollLeft = sl; const s = $('d-' + d.day); if (s) s.scrollIntoView({behavior: 'smooth', block: 'start'}); else toast(`No payments on ${dName(d.day)}.`); }
   else if (d.trm) { trMonth = d.trm; render(); }
   else if (d.sign) { plSign = +d.sign; plOpen = ''; render(); }
   else if (d.place != null) { plOpen = plOpen === d.place ? '' : d.place; $('pl-rows').innerHTML = placeRows(); }
