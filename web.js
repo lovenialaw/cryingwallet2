@@ -59,7 +59,7 @@ const WalletWeb = window.WalletWeb = (() => {
     if (!owe && !sch && !cal && v !== 'more' && !(/^m-/.test(v) && one('.card'))) return;
     const side = document.createElement('div'); side.className = 'wside'; sheet.classList.add('split'); top.before(side); side.append(top);
     if (owe) { const add = one('.acts'), b = add.firstElementChild; b.className = 'wnew'; top.append(b); add.remove(); }
-    else if (cal) { side.append(cal); }
+    else if (cal) { side.append(cal); if (cal.querySelector('[aria-pressed=true]')?.dataset.day === tapped) body.querySelector('#d-' + tapped)?.classList.add('on'); }
     else if (v === 'more') { top.insertAdjacentHTML('beforeend', `<div class="ans"><div><p class="q">Look back, make a report or change your settings.</p></div>${Pet.stand('joy')}</div>`); one('.brand')?.remove(); if (one('.note')) side.append(one('.note')); }
     else if (sch) {
       side.append(sch);
@@ -67,6 +67,10 @@ const WalletWeb = window.WalletWeb = (() => {
       if (rows.length > 6) { const d = document.createElement('details'); d.className = 'wmore'; d.innerHTML = `<summary>Show ${rows.length - 5} older</summary>`; rows[4].after(d); d.append(...rows.slice(5)); }
     } else side.append(...['.flow', '.storyb'].map(one).filter(Boolean));
   }
+
+  // the day clicked in the Diary's calendar is highlighted in the list; this runs before app.js redraws the page
+  let tapped = '';
+  document.addEventListener('click', e => { const b = e.target.closest('#detail [data-day]'); if (b) tapped = b.dataset.day; });
 
   // Settings has the same two sides: the wallet on the left, the form beside it
   document.addEventListener('click', e => { const b = e.target.closest('[data-act=settings]') && document.querySelector('#f-set>.bar'); if (b && !b.querySelector('.pet')) b.insertAdjacentHTML('beforeend', `<p>I use these to work out what’s yours to spend.</p>${Pet.stand('joy')}`); });
